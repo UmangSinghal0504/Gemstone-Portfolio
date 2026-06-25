@@ -1,0 +1,19 @@
+{
+  "name": "@gemstone/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Domain models, ports (interfaces), and business logic. The innermost layer. Depends on nothing external.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

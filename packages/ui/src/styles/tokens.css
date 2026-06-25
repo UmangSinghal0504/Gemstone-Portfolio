@@ -1,0 +1,28 @@
+/**
+ * Design tokens — the single source of truth for the luxury aesthetic.
+ *
+ * Values are stored as space-separated RGB channels so Tailwind can apply
+ * opacity via `rgb(var(--token) / <alpha-value>)` (see tailwind-preset.ts).
+ * The Tailwind preset maps semantic color names to these variables, so the
+ * palette can be re-skinned globally by editing this one file.
+ */
+
+:root {
+  /* Core palette */
+  --color-ink: 18 18 20; /* near-black, primary text */
+  --color-charcoal: 38 38 42; /* secondary dark surfaces */
+  --color-ivory: 250 249 246; /* primary light background */
+  --color-cream: 244 241 234; /* secondary light surface */
+  --color-gold: 176 141 87; /* muted luxury gold accent */
+  --color-gold-light: 201 169 110; /* lighter gold for highlights */
+  --color-muted: 120 120 128; /* muted/secondary text */
+  --color-line: 229 226 219; /* hairline borders */
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Radius */
+  --radius: 0.25rem;
+}

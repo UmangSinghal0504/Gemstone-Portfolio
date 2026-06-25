@@ -1,0 +1,19 @@
+{
+  "name": "@gemstone/cms",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Payload CMS configuration layer (collections, globals, access). Isolated; Payload lives ONLY here and in the Payload adapter.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}
