@@ -5,6 +5,7 @@ Detailed, living documentation that supports the top-level documents. Each subfo
 | Folder / File                  | Purpose                                                                                                                                             |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`adr/`](./adr/)               | **Architecture Decision Records** — every major technical decision: problem, decision, alternatives, rationale, trade-offs, long-term consequences. |
+| [`architecture/`](./architecture/) | **Architecture deep-dives** — read-path diagrams, phase implementation plans (e.g. Phase 2.1 public website integration). |
 | [`decisions/`](./decisions/)   | **Business decisions** — branding, pricing, SEO, business roadmap, future features (non-technical).                                                 |
 | [`runbooks/`](./runbooks/)     | **Operational guides** — deployment checklist, rollback, restore, incident response, secret rotation.                                               |
 | [`api/`](./api/)               | API contracts, DTOs, endpoint references, and integration guides.                                                                                   |
