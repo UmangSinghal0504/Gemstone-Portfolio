@@ -23,5 +23,6 @@ Use [`0000-template.md`](./0000-template.md). Each ADR records: **Problem · Dec
 | [0003](./0003-postgresql-as-primary-database.md)         | PostgreSQL as the primary database              | Proposed |
 | [0004](./0004-nextjs-as-frontend-framework.md)           | Next.js as the frontend framework               | Proposed |
 | [0005](./0005-cost-optimized-portable-infrastructure.md) | Cost-optimized, portable infrastructure         | Proposed |
+| [0006](./0006-dedicated-cms-app.md)                      | Dedicated `apps/cms` application for Payload    | Accepted |
 
-> All initial ADRs are `Proposed` pending Owner approval of the architecture; they become `Accepted` on sign-off.
+> ADRs 0001–0005 are `Proposed` pending formal architecture sign-off; ADR-0006 is `Accepted` (Owner chose Option 2 on 2026-06-25).

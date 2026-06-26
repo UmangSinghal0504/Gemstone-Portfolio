@@ -34,15 +34,19 @@ The keywords **MUST**, **MUST NOT**, **SHOULD**, and **MAY** are used in the RFC
 **Layer map (authoritative):**
 
 ```text
-apps/web (frontend)
-   └─ depends on → packages/contracts + packages/core (services)
+apps/web (public storefront — Payload-free)
+   └─ depends on → packages/contracts + packages/core (services) + packages/runtime
+apps/cms (dedicated Payload admin/API host — ADR-0006)
+   └─ uses → packages/cms (config) + packages/adapters/payload
 packages/core
    ├─ domain/    (entities, value objects — owned by us)
    ├─ ports/     (interfaces: ContentRepository, AuthProvider, …)
    └─ services/  (use cases / business rules)
+packages/runtime               (composition root / dependency injection)
 packages/adapters/<provider>   (implements ports; e.g., payload/)
 packages/cms                   (Payload config — isolated)
 packages/contracts             (DTOs + API schemas, e.g., Zod)
+packages/ui                    (design system)
 infrastructure                 (PostgreSQL, S3-compatible storage, edge)
 ```
 
@@ -53,9 +57,10 @@ infrastructure                 (PostgreSQL, S3-compatible storage, edge)
 - Payload CMS is **only one implementation** of the CMS layer. It is a tool, not the foundation.
 - Payload **MUST NOT** become the foundation of the application.
 - Payload-specific code (imports, types, Local API, config) **MUST** exist **only** inside:
+  - `apps/cms/` (the dedicated Payload admin/API host — see ADR-0006), and
   - `packages/cms/` (Payload configuration), and
   - `packages/adapters/payload/` (adapter implementing the CMS ports).
-- The frontend **MUST NOT** communicate directly with Payload (no Payload Local API, REST, or GraphQL calls in `apps/web`).
+- The public website **`apps/web` MUST remain completely independent of Payload** and **MUST NEVER** import Payload directly or transitively (no Payload Local API, REST, or GraphQL calls).
 - Business logic **MUST NOT** depend on Payload APIs or Payload-generated models. It operates on **our own domain models** only.
 - If Payload is replaced in the future, **only the adapter layer (and the admin/CMS config) should require major changes**; frontend, business logic, database, auth model, and core features remain largely unchanged.
 - A **lint-enforced import boundary** (e.g., `eslint-plugin-boundaries` / `no-restricted-imports`) **MUST** fail the build if Payload is imported outside the permitted packages.

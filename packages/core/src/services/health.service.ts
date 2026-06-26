@@ -30,12 +30,12 @@ export function createHealthService({ cmsStatus }: HealthServiceDeps) {
     async getSystemHealth(): Promise<SystemHealth> {
       const cms = await cmsStatus.getStatus();
       return {
-        // During Phase 0 the CMS is intentionally not yet wired, so the system
-        // reports "degraded" (foundation only) rather than "ok".
+        // "ok" once the CMS adapter reports it is configured; "degraded" while
+        // the CMS layer is unavailable.
         status: cms.configured ? 'ok' : 'degraded',
         app: {
           name: 'Luxury Gemstone Platform',
-          phase: 'Phase 0 — Foundations',
+          phase: 'Phase 1 — CMS Foundation',
         },
         cms: {
           configured: cms.configured,

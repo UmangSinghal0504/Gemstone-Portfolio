@@ -15,19 +15,24 @@
 - **Dependency Rule:** dependencies always point inward. The core never imports an outer layer.
 
 ```text
-apps/web (Next.js frontend)
-   └─ depends on → packages/contracts + packages/core (services)
+apps/web (Next.js public storefront — Payload-free)
+   └─ depends on → packages/contracts + packages/core (services) + packages/runtime
+apps/cms (Next.js Payload admin/API host — ADR-0006)
+   └─ uses → packages/cms (config) + packages/adapters/payload
 packages/core
    ├─ domain/    entities, value objects (owned by us)
    ├─ ports/     interfaces: ContentRepository, MediaRepository,
    │             AuthProvider, SearchProvider, OrderRepository …
    └─ services/  use cases / business rules (transaction boundaries)
+packages/runtime               composition root (dependency injection)
 packages/adapters/<provider>   implements ports (e.g., payload/)
 packages/cms                   Payload config (isolated)
 packages/contracts             DTOs + API schemas (Zod)
 packages/ui                    design system (tokens → primitives → …)
 infrastructure                 PostgreSQL · S3-compatible storage · edge
 ```
+
+> **CMS hosting (ADR-0006):** Payload runs in a dedicated `apps/cms` app. `apps/web` is 100% Payload-free and reads content only via core services wired to the Payload adapter. Payload is permitted **only** in `apps/cms`, `packages/cms`, and `packages/adapters/payload`.
 
 ---
 

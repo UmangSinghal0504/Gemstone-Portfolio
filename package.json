@@ -1,6 +1,6 @@
 {
   "name": "gemstone-platform",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Production-grade luxury gemstone business platform (Hexagonal monorepo).",
   "packageManager": "pnpm@9.15.4",
@@ -13,6 +13,7 @@
     "start": "turbo run start",
     "lint": "turbo run lint",
     "type-check": "turbo run type-check",
+    "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

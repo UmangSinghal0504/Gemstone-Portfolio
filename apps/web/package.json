@@ -16,7 +16,7 @@
     "@gemstone/core": "workspace:*",
     "@gemstone/runtime": "workspace:*",
     "@gemstone/ui": "workspace:*",
-    "next": "^15.1.3",
+    "next": "~15.4.11",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

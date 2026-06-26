@@ -22,22 +22,22 @@ Built **open-source-first**, **CMS-agnostic** (Payload CMS is a replaceable adap
 
 > 🔁 **Mirror of [`PROJECT_STATUS.md`](./PROJECT_STATUS.md)** (the canonical live-status file). If these ever disagree, `PROJECT_STATUS.md` wins.
 
-| Field                 | Value                                               |
-| --------------------- | --------------------------------------------------- |
-| **Current version**   | `0.2.0`                                             |
-| **Current phase**     | Phase 0 — Foundations ✅ _built; awaiting sign-off_ |
-| **Overall progress**  | `~15%`                                              |
-| **Current milestone** | Phase 0 Quality Gate → Owner approval               |
-| **Project status**    | 🟢 Phase 0 complete & green (build/lint/types pass) |
-| **Last updated**      | 2026-06-25                                          |
+| Field                 | Value                                                               |
+| --------------------- | ------------------------------------------------------------------- |
+| **Current version**   | `0.3.0`                                                             |
+| **Current phase**     | Phase 1 — Luxury Portfolio + Full CMS ⚙️ _built; awaiting sign-off_ |
+| **Overall progress**  | `~30%`                                                              |
+| **Current milestone** | Phase 1 Quality Gate → Owner approval                               |
+| **Project status**    | 🟢 lint/type/test/build green · ⏳ live CMS runtime needs a DB      |
+| **Last updated**      | 2026-06-25                                                          |
 
 ### Phase Progress
 
 - ✅ **Completed phases:**
   - Phase 0 — Foundations (monorepo, tooling, CI, architecture boundaries, design tokens, base app)
+  - Phase 1 — Luxury Portfolio + Full CMS (Payload host `apps/cms`, 18 collections + 3 globals, media, page builder, RBAC) — _built; awaiting sign-off_
 - ⏭️ **Upcoming phases:**
-  - Phase 1 — Luxury Portfolio + Full CMS _(next)_
-  - Phase 2 — Customer Accounts & Inquiries/CRM
+  - Phase 2 — Customer Accounts & Inquiries/CRM _(next)_
   - Phase 3 — Inventory & E-commerce
   - Phase 4 — Internationalization & Analytics
   - Phase 5 — AI Layer (Search & Chatbot)
@@ -89,23 +89,28 @@ Built **open-source-first**, **CMS-agnostic** (Payload CMS is a replaceable adap
 
 ## Latest Updates
 
-- **2026-06-25** — **Phase 0 (Foundations) built & verified.** pnpm + Turborepo monorepo; Hexagonal packages (`core`, `contracts`, `ui`, `cms`, `adapters/payload`, `runtime`); ESLint architecture-boundary enforcement; Next.js app with luxury base layout, design tokens, and security headers; health endpoint demonstrating the ports/adapters flow; GitHub Actions CI. `type-check`, `lint`, `build`, `format:check` all green. Awaiting Owner sign-off at the Quality Gate.
+- **2026-06-25** — **Phase 1 (Luxury Portfolio + Full CMS) built & self-verified.** Added a Vitest testing foundation (`pnpm test`); a dedicated **`apps/cms`** Payload host (admin + REST + GraphQL, ADR-0006) fully isolated from the Payload-free public site; **18 collections + 3 globals** as a portable schema in `@gemstone/cms`; media pipeline with image renditions + metadata; a 15-block page builder + reusable Sections; portable SEO; draft/publish + version history; audit fields; PostgreSQL via Neon/Docker. `lint`, `type-check`, `test`, `build` all green; public app boots and `/api/health` reports `cms.configured: true`. **Pending:** live CMS runtime check against a real Postgres.
+- **2026-06-25** — **Phase 0 (Foundations) approved** (PASS WITH MINOR ISSUES).
 - **2026-06-25** — Documentation & governance system established; architecture, security, and cost strategy approved.
 
 ---
 
 ## Getting Started (local development)
 
-> Requires Node 20+ and pnpm 9. Phase 0 runs with zero external services.
+> Requires Node 20+ (repo uses 22) and pnpm 9. The public app (`apps/web`) runs with zero external services. The CMS app (`apps/cms`) needs PostgreSQL — use a Neon free-tier `DATABASE_URL` or local Docker (`docker compose up -d`). See [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 ```bash
 pnpm install      # install workspace dependencies
-pnpm dev          # run apps/web at http://localhost:3000
+cp .env.example .env   # then set DATABASE_URL + PAYLOAD_SECRET for the CMS
+
+pnpm dev          # run apps/web (:3000) and apps/cms (:3001)
 pnpm lint         # ESLint incl. architecture-boundary rules
 pnpm type-check   # tsc --noEmit across all packages
+pnpm test         # Vitest across the workspace
 pnpm build        # production build (Turborepo)
-pnpm format       # Prettier write
 ```
+
+The Payload admin is at **http://localhost:3001/admin**.
 
 ---
 

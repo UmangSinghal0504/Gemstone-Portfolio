@@ -19,21 +19,42 @@
 
 ## 2. Local Development
 
-- Requirements: Node LTS, pnpm, Docker.
-- Services run via Docker Compose: PostgreSQL, MinIO (S3-compatible), optional Meilisearch.
-- App + Payload admin run together (Payload mounts inside Next.js).
+- Requirements: Node 20+ (repo uses 22), pnpm 9 (`corepack` or `npm i -g pnpm`).
+- Two Next.js apps: **`apps/web`** (public storefront, Payload-free) and **`apps/cms`** (Payload admin/API host — see ADR-0006). They share one PostgreSQL database and the `@gemstone/cms` config.
 - Copy `.env.example` → `.env` (git-ignored) and fill secrets locally.
 
-> Exact commands will be documented when Phase 0 scaffolding exists.
+### Database for development — choose one
+
+**Option A (recommended): Neon free tier** — parity with Path A deployment.
+
+1. Create a free project at neon.tech and a database.
+2. Copy the connection string into `.env` as `DATABASE_URL` (include `?sslmode=require`).
+3. No local DB process needed; Payload migrations run against Neon.
+
+**Option B: Local PostgreSQL via Docker** — fully offline development.
+
+```bash
+docker run --name gemstone-postgres \
+  -e POSTGRES_USER=gemstone \
+  -e POSTGRES_PASSWORD=gemstone \
+  -e POSTGRES_DB=gemstone \
+  -p 5432:5432 \
+  -d postgres:16
+```
+
+Then set `DATABASE_URL=postgresql://gemstone:gemstone@localhost:5432/gemstone` in `.env`.
+(A `docker-compose.yml` adding MinIO + Meilisearch will be introduced as those services are needed.)
+
+> Exact app run commands are finalized as the `apps/cms` scaffold lands in Phase 1.
 
 ---
 
 ## 3. Deployment Paths
 
-### Path A — $0 Free-Tier Start
+### Path A — $0 Free-Tier Start _(selected for development & launch)_
 
-- **App/host:** Vercel (free).
-- **Database:** Neon/Supabase managed Postgres (free tier; encryption, backups, PITR).
+- **App/host:** Vercel (free) — **two projects**: `apps/web` and `apps/cms`.
+- **Database:** **Neon** managed Postgres (free tier; encryption, backups, PITR). Used for development and Path A deployment.
 - **Media:** Cloudflare R2 (free tier).
 - **Email:** Resend (free tier) or SMTP.
 - **Edge:** Cloudflare (free).

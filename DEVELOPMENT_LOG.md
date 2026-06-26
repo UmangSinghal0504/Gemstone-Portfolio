@@ -25,6 +25,28 @@
 
 ---
 
+## [2026-06-25] Phase 1 — Luxury Portfolio + Full CMS
+
+- **Objectives:** Deliver the content backend — a fully isolated Payload CMS with a portable schema, authentication/RBAC, media library, page builder, SEO, and draft/version workflows — starting with a testing foundation. No Phase 2+ features (no CRM, inventory, customer accounts, payments, cart, orders, AI, multi-currency logic, or advanced search).
+- **Work completed:**
+  - **Testing foundation (Vitest):** workspace `pnpm test`, a core unit test proving `HealthService` runs with a port fake (no Payload/DB/frontend), CI test step, and a Quality Gate "Tests" section.
+  - **ADR-0006 — dedicated `apps/cms`:** a second Next.js app hosts Payload (admin + REST + GraphQL) on `:3001`; the public `apps/web` stays 100% Payload-free.
+  - **`@gemstone/cms` restructured:** Payload-free root (`CMS_PROVIDER`/`CMS_CONFIGURED`) + a `@gemstone/cms/schema` subpath (collections/globals/fields/access/hooks/blocks) imported only by `apps/cms`. `CMS_CONFIGURED` flipped to `true`.
+  - **18 collections + 3 globals**, portable field design (slug factory, plain SEO group, audit fields, publishedAt), RBAC access helpers, audit + media-metadata hooks, a 15-block page-builder library + reusable Sections.
+  - **PostgreSQL** via `@payloadcms/db-postgres`; media via local disk or `@payloadcms/storage-s3` (R2/MinIO) by env; `docker-compose.yml` for local Postgres; Neon documented.
+- **Files created:** `apps/cms/**` (Next + Payload host, `payload.config.ts`, route group, configs); `packages/cms/src/{access,fields,hooks,blocks,collections,globals,schema,utils}/**`; `docs/adr/0006-dedicated-cms-app.md`; `docker-compose.yml`; `packages/{core,contracts}` test files.
+- **Files modified:** `package.json` (test script, version → 0.3.0), `turbo.json` (test task), `eslint`/`tsconfig` consumers, `apps/web/package.json` (Next ~15.4.11), `.env.example`, `.gitignore`, `QUALITY_GATE.md`, `CONTRIBUTING.md`, `PROJECT_RULES.md`, `ARCHITECTURE.md`, `AI_CONTEXT.md`, `health.service.ts` (phase label), and the doc set (README/STATUS/ROADMAP/CHANGELOG/glossary).
+- **Architectural decisions:** Option 2 (dedicated CMS app) for the purest Payload isolation (ADR-0006). Split the CMS package so the public bundle can never transitively import Payload. Kept `buildConfig` wiring in `apps/cms` (correct dirname for importMap/types) while the **portable schema** lives in `@gemstone/cms`.
+- **Security changes:** Payload auth hardening (5-attempt lockout, 2h token expiry), least-privilege RBAC across all collections, owner-only owner-role assignment, internal-only `suppliers` (staff read) and a staff-only `supplier` field on gemstones, MIME allowlist + size handling on media.
+- **Challenges encountered:** (1) Payload's Next route-group boilerplate is version-sensitive (prop names). (2) Field-level access requires `FieldAccess` (boolean) not collection `Access` (boolean|Where). (3) No Docker/managed Postgres available in this environment for the live runtime gate.
+- **Solutions applied:** (1) Fetched the canonical v3.85.1 template files. (2) Added `fieldIsStaff`/`fieldIsAdmin` helpers. (3) Verified all static gates + a public-app runtime smoke test; documented the live CMS runtime as the one outstanding gate, with one-command instructions + `docker-compose.yml`.
+- **Performance:** Public app First Load JS ~100 kB (no Payload bloat — isolation confirmed); Payload admin lives entirely in the separate `apps/cms` (~563 kB, only loaded there).
+- **Technical debt:** Live `apps/cms` runtime verification pending a Postgres connection; `payload-types.ts` not generated yet; storefront read-path + adapter/e2e tests deferred to later phases.
+- **Future TODOs:** Provide `DATABASE_URL` → run `apps/cms`, create the first owner, smoke-test admin; generate Payload types; begin the storefront read-path (Phase 2 planning).
+- **Next phase:** Phase 2 — Customer Accounts & Inquiries/CRM (pending Owner approval of Phase 1).
+
+---
+
 ## [2026-06-25] Phase 0 — Foundations
 
 - **Objectives:** Stand up the architectural foundation — a Hexagonal monorepo that enforces its own boundaries — with tooling, CI, design tokens, a base luxury app, and the ports/adapters skeleton. No future-phase features.

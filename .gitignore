@@ -34,3 +34,9 @@ next-env.d.ts
 coverage/
 playwright-report/
 test-results/
+
+# Payload
+# Generated Payload types (regenerate with `pnpm --filter @gemstone/cms-app generate:types`)
+apps/cms/src/payload-types.ts
+# Local media uploads (used when S3 storage is not configured)
+apps/cms/media/

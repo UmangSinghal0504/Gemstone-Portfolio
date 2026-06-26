@@ -10,6 +10,12 @@
 
 ## Gemstone & Business Terminology
 
+- **Supplier** — an internal record of where a stone was sourced. **Staff-only**, never shown publicly (groundwork for future procurement/inventory).
+- **Laboratory (Lab)** — a gemological certifying authority (e.g., GIA, SSEF, Gübelin, GRS); modeled as a first-class collection referenced by certificates.
+- **Tag** — a cross-cutting label applied to gemstones and blog posts (e.g., "engagement", "rare"); a first-class collection for consistent filtering.
+- **Price on Request** — portfolio-mode pricing default: a stone's price is hidden and handled via inquiry rather than displayed (optional price fields remain for later commerce activation).
+- **Investment Grade** — a flag marking exceptional stones suited to investment positioning.
+
 - **Gemstone** — an individual stone (often a unique, one-of-a-kind item) with attributes, media, certification, and provenance.
 - **Carat** — the unit of weight for gemstones (1 carat = 200 mg). A key attribute affecting value.
 - **Cut** — how a stone is shaped/faceted (e.g., emerald, oval, cushion); affects brilliance.
@@ -35,8 +41,15 @@
 - **Landing Page** — a focused page designed for a specific campaign or conversion goal.
 - **Banner** — a homepage/promotional visual element managed via the CMS.
 - **Block** — a typed, reusable layout primitive that renders a section (Hero, Gallery, CTA, etc.).
+- **Page Builder** — the no-code system for assembling a Page from an ordered list of Blocks.
+- **Reusable Section** — a saved group of Blocks (the `sections` collection) that can be embedded across multiple Pages to avoid duplication.
 - **Navigation / Footer** — site-wide menus managed as CMS globals (singletons).
 - **Testimonial** — a customer endorsement displayed as a trust signal.
+- **Draft / Publish** — a workflow where edits are saved as drafts and only become public when published; public reads return published documents only.
+- **Version History** — retained prior versions of a document, enabling preview and rollback (Pages autosave drafts).
+- **Visibility** — a gemstone exposure setting: public, unlisted (link-only), or private (staff-only).
+- **Media Rendition (Image Size)** — a generated, resized variant of an uploaded image (e.g., thumbnail, card, hero, og) for responsive, performant delivery.
+- **Focal Point** — an editor-chosen anchor point on an image so automatic crops keep the subject in frame.
 
 ## Architecture & Technical Terminology
 
@@ -54,6 +67,11 @@
 - **SSG / SSR** — Static Site Generation / Server-Side Rendering.
 - **RBAC (Role-Based Access Control)** — permissions granted by role (Owner, Admin, Editor, Sales, Customer).
 - **CMS (Content Management System)** — the system for managing content; here, Payload as a replaceable adapter.
+- **Global** — a CMS singleton (one document, not a collection) for site-wide content such as Site Settings, Navigation, and Footer.
+- **Slug** — a URL-safe identifier for a document (lowercase, hyphenated), auto-generated from a title/name and unique per collection.
+- **Audit Fields** — `createdBy` / `updatedBy` relationship fields maintained automatically on change for traceability.
+- **Field Hook / Collection Hook** — Payload lifecycle functions (e.g., `beforeValidate`, `beforeChange`) used here for slugging, audit, and media metadata — kept in the isolated CMS layer.
+- **Local API** — Payload's in-process data API (used inside `apps/cms` / the adapter only); the public site never calls it directly.
 - **FTS (Full-Text Search)** — Postgres text search; precursor to a dedicated search engine.
 - **pgvector** — a Postgres extension enabling vector/semantic (AI) search.
 - **Feature Flag** — a toggle that enables/disables a feature without redeploying code.

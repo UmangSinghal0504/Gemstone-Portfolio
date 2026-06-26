@@ -25,12 +25,14 @@ TypeScript (strict) · Next.js (App Router) + React · Tailwind + shadcn/ui + Ra
 ## 5. Folder Structure (target)
 
 ```text
-apps/web                 # Next.js frontend (storefront + Payload admin mount)
+apps/web                 # Next.js PUBLIC storefront — 100% Payload-free
+apps/cms                 # Next.js Payload admin/API host (ADR-0006)
 packages/core            # domain/ + ports/ + services/  (NO Payload)
+packages/runtime         # composition root (DI): wires core <- adapters
 packages/adapters/*      # adapters implementing ports (e.g., payload/)
 packages/cms             # Payload config (isolated)
 packages/contracts       # DTOs + API schemas (Zod)
-packages/ui              # design system
+packages/ui              # design system (tokens, preset, primitives)
 docs/                    # adr, api, database, features, ui, runbooks, decisions, glossary
 infrastructure/          # deployment, env templates, CI
 ```
@@ -49,15 +51,16 @@ Defense in depth · least privilege · never trust the client · validate every 
 
 ## 9. Current Phase
 
-Phase 0 — Foundations **built & verified** (type-check/lint/build/format green); **awaiting Owner sign-off**. Overall progress ~15%. Development deployment path: **Path A — Free Tier**.
+Phase 1 — Luxury Portfolio + Full CMS **built & self-verified** (lint/type-check/test/build green; public app runtime smoke-tested). Payload CMS host (`apps/cms`), 18 collections + 3 globals, media pipeline, page builder, RBAC. **Awaiting Owner sign-off** + a live CMS runtime check against PostgreSQL. Overall progress ~30%. Development deployment path: **Path A — Free Tier (Neon)**.
 
 ## 10. Current Milestone
 
-Phase 0 Quality Gate → Owner approval, then begin Phase 1 (Luxury Portfolio + Full CMS). See [`PROJECT_STATUS.md`](./PROJECT_STATUS.md).
+Phase 1 Quality Gate → Owner approval, then begin Phase 2 (Customer Accounts & Inquiries/CRM). See [`PROJECT_STATUS.md`](./PROJECT_STATUS.md).
 
 ## 11. Current Tasks
 
-- Obtain Owner approval of Phase 0; then start Phase 1.
+- Provide a `DATABASE_URL` (Neon free tier) or Docker, then run `apps/cms` to complete the live runtime gate and create the first owner user.
+- Obtain Owner approval of Phase 1; then start Phase 2.
 
 ## 12. Future Roadmap
 
@@ -79,7 +82,7 @@ Phase 1 Portfolio+CMS → Phase 2 Accounts/CRM → Phase 3 Inventory/E-commerce 
 
 ## 15. Things AI Must NEVER Change (without explicit Owner approval + an ADR)
 
-- ❌ Do **not** make Payload the foundation, or import Payload outside `packages/cms` and `packages/adapters/payload`.
+- ❌ Do **not** make Payload the foundation, or import Payload outside `apps/cms`, `packages/cms`, and `packages/adapters/payload`. **Never** import Payload in `apps/web`.
 - ❌ Do **not** let the frontend or `packages/core` import Payload or any adapter directly.
 - ❌ Do **not** put business logic into the CMS/adapter layer.
 - ❌ Do **not** introduce CMS-specific structures into the core database schema.
@@ -90,7 +93,7 @@ Phase 1 Portfolio+CMS → Phase 2 Accounts/CRM → Phase 3 Inventory/E-commerce 
 
 ## 16. Payload CMS Boundary Rules
 
-Payload is a **replaceable adapter**. Payload-specific code lives ONLY in `packages/cms` and `packages/adapters/payload`. A lint import-boundary enforces this. Replacing Payload later should require changing only the adapter layer + admin config. See [`PROJECT_RULES.md`](./PROJECT_RULES.md) §2 and ADR-0002.
+Payload is a **replaceable adapter**. Payload-specific code lives ONLY in `apps/cms`, `packages/cms`, and `packages/adapters/payload` (ADR-0006). **`apps/web` is 100% Payload-free and must never import Payload.** A lint import-boundary enforces this. Replacing Payload later should require changing only `apps/cms` + the adapter + config. See [`PROJECT_RULES.md`](./PROJECT_RULES.md) §2, ADR-0002, ADR-0006.
 
 ## 17. Documentation Rules
 
@@ -104,9 +107,11 @@ Documentation is part of the project and never optional. At the end of every pha
 
 - [x] Owner approval of architecture + rules + documentation.
 - [x] Deployment path confirmed: **Path A — Free Tier** (development).
-- [x] Phase 0 (Foundations) built & verified.
-- [ ] Owner sign-off on Phase 0 at the Quality Gate.
-- [ ] Phase 1 — bootstrap Payload runtime, content collections, public portfolio, UI primitives, SEO.
+- [x] Phase 0 (Foundations) approved.
+- [x] Phase 1 — testing foundation, Payload host (`apps/cms`), 18 collections + 3 globals, media, page builder, RBAC, SEO, draft/version, audit fields (built & self-verified).
+- [ ] Live `apps/cms` runtime check against PostgreSQL (needs `DATABASE_URL`/Docker).
+- [ ] Owner sign-off on Phase 1 at the Quality Gate.
+- [ ] Phase 2 — public storefront read-path + customer accounts & inquiries/CRM (not started).
 
 ---
 

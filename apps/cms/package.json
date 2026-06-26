@@ -1,0 +1,38 @@
+{
+  "name": "@gemstone/cms-app",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Dedicated Payload CMS host (admin + REST/GraphQL). The only app permitted to import Payload (ADR-0006). The public site (@gemstone/web) stays Payload-free.",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "payload": "payload"
+  },
+  "dependencies": {
+    "@gemstone/cms": "workspace:*",
+    "@payloadcms/db-postgres": "3.85.1",
+    "@payloadcms/next": "3.85.1",
+    "@payloadcms/richtext-lexical": "3.85.1",
+    "@payloadcms/storage-s3": "3.85.1",
+    "@payloadcms/ui": "3.85.1",
+    "dotenv": "^16.4.7",
+    "graphql": "^16.8.1",
+    "next": "~15.4.11",
+    "payload": "3.85.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "^0.34.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.10",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -4,7 +4,7 @@
 >
 > **Scope note:** this file owns **future planning**. For **live status** (current progress, active tasks, known issues), see the canonical [`PROJECT_STATUS.md`](./PROJECT_STATUS.md). The per-phase status markers below are a planning view and defer to `PROJECT_STATUS.md` for the current phase.
 >
-> **Last updated:** 2026-06-25 · **Current phase:** Phase 0 (pending approval)
+> **Last updated:** 2026-06-25 · **Current phase:** Phase 1 (built; pending approval)
 
 ---
 
@@ -18,9 +18,9 @@
 
 | Phase | Name                              | Status              | Estimate    |
 | ----- | --------------------------------- | ------------------- | ----------- |
-| 0     | Foundations                       | 🟢 Built (sign-off) | ~1 week     |
-| 1     | Luxury Portfolio + Full CMS       | ⚪ Next             | ~3–4 weeks  |
-| 2     | Customer Accounts & Inquiries/CRM | ⚪ Not started      | ~2–3 weeks  |
+| 0     | Foundations                       | ✅ Approved         | ~1 week     |
+| 1     | Luxury Portfolio + Full CMS       | 🟢 Built (sign-off) | ~3–4 weeks  |
+| 2     | Customer Accounts & Inquiries/CRM | ⚪ Next             | ~2–3 weeks  |
 | 3     | Inventory & E-commerce            | ⚪ Not started      | ~3–4 weeks  |
 | 4     | Internationalization & Analytics  | ⚪ Not started      | ~2 weeks    |
 | 5     | AI Layer (Search & Chatbot)       | ⚪ Not started      | ~2–3 weeks+ |
@@ -32,14 +32,16 @@
 **Objectives:** Monorepo + tooling, TypeScript strict config, ESLint import boundaries, CI/CD (GitHub Actions), Hexagonal package skeleton, design tokens, base layout, documentation wiring.
 **Deliverable:** A deployable, empty-but-correct skeleton that already enforces the architecture.
 **Depends on:** Owner approval of architecture + rules + docs.
-**Status:** 🟢 Built & self-verified (type-check, lint, build, format all green); awaiting Owner sign-off at the Quality Gate.
-**Scope note:** Payload _runtime_ bootstrap (DB connection, collections) is intentionally deferred to Phase 1 — Phase 0 establishes the Payload boundary (the `cms` + `adapters/payload` packages) and keeps the foundation buildable without a live database. This keeps Phase 0 a clean, deployable skeleton on Path A.
+**Status:** ✅ Approved (PASS WITH MINOR ISSUES).
+**Scope note:** Payload _runtime_ bootstrap (DB connection, collections) was intentionally deferred to Phase 1 — Phase 0 established the Payload boundary and kept the foundation buildable without a live database.
 
 ## Phase 1 — Luxury Portfolio + Full CMS
 
-**Objectives:** All content collections (Pages, Sections, Gemstones, Collections, Categories, Media, Certificates, Blogs, Testimonials, Team, Banners, Nav, Footer) with create/edit/delete/reorder/hide/archive/publish; public luxury site; SEO; media pipeline; ports + Payload adapters.
-**Deliverable:** Fully manageable luxury portfolio.
+**Objectives:** All content collections with create/edit/delete/reorder/hide/archive/publish; media pipeline; SEO; draft/version; RBAC; ports + Payload adapter boundary.
+**Deliverable:** A fully manageable, no-code CMS backend for the luxury portfolio (admin in the dedicated `apps/cms`).
 **Depends on:** Phase 0.
+**Status:** 🟢 Built & self-verified — testing foundation (Vitest); dedicated `apps/cms` Payload host (ADR-0006); **18 collections + 3 globals** (portable schema in `@gemstone/cms`); media renditions + metadata; 15-block page builder + reusable Sections; portable SEO; draft/publish + version history; audit fields; PostgreSQL (Neon/Docker). `lint`/`type-check`/`test`/`build` green; public app smoke-tested. Pending: live CMS runtime check + Owner sign-off.
+**Scope note:** Public storefront _rendering_ of CMS content begins in the next phase; Phase 1 delivers the CMS backend + admin. No Phase 2+ features implemented.
 
 ## Phase 2 — Customer Accounts & Inquiries/CRM
 

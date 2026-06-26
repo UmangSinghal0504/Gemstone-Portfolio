@@ -30,7 +30,13 @@
 
 - [ ] **Lint passes** — `pnpm lint` is clean (errors = 0). Formatting verified via `pnpm format:check` (Prettier).
 
-### 4. Security Review
+### 4. Tests
+
+- [ ] **Tests pass** — `pnpm test` (Vitest) is green across the workspace.
+- [ ] The **core business layer** has at least one test proving it runs **without Payload, PostgreSQL, or the frontend** (port fakes only).
+- [ ] New business logic introduced this phase is covered by tests appropriate to its layer (unit for `core`, integration for adapters, e2e for critical flows).
+
+### 5. Security Review
 
 - [ ] Inputs validated (Zod) at every boundary; outputs sanitized.
 - [ ] All endpoints authorized server-side; least-privilege respected.
@@ -38,7 +44,7 @@
 - [ ] Uploads (if any introduced) hardened per [`SECURITY.md`](./SECURITY.md).
 - [ ] Security headers / dependencies reviewed for this phase's surface.
 
-### 5. Architecture Compliance
+### 6. Architecture Compliance
 
 - [ ] **Hexagonal boundaries intact** — dependency rule holds; the import-boundary lint rule passes.
 - [ ] **Payload isolated** — no Payload imports outside `packages/cms` and `packages/adapters/payload`.
@@ -46,19 +52,19 @@
 - [ ] Business logic remains CMS-independent; domain models owned by the app.
 - [ ] No future-phase work implemented early.
 
-### 6. Responsive Verification
+### 7. Responsive Verification
 
 - [ ] UI verified at mobile, tablet, and desktop breakpoints.
 - [ ] No layout breakage; touch targets and navigation usable on small screens.
 - [ ] Accessibility sanity check (keyboard nav, focus states, contrast) — WCAG 2.1 AA intent.
 
-### 7. Performance Verification
+### 8. Performance Verification
 
 - [ ] Public pages use appropriate rendering (static/ISR where possible).
 - [ ] Core Web Vitals sane locally (LCP/CLS/INP); images optimized; no obvious regressions.
 - [ ] Bundle size reviewed; no accidental heavy client imports.
 
-### 8. Documentation Synchronization
+### 9. Documentation Synchronization
 
 _(Per the binding Documentation Maintenance Rule — all required before the next phase.)_
 
@@ -71,7 +77,7 @@ _(Per the binding Documentation Maintenance Rule — all required before the nex
 - [ ] `docs/glossary.md` updated if any new term was introduced.
 - [ ] Relevant ADRs (`docs/adr/`) / business decisions (`docs/decisions/`) / reference docs (`docs/api`, `docs/database`, `docs/features`, `docs/ui`, `docs/runbooks`) updated.
 
-### 9. Owner Approval
+### 10. Owner Approval
 
 - [ ] Phase report delivered: **what** was built, **why** that way, **how** it follows the architecture.
 - [ ] **Owner has explicitly approved** before the next phase begins.
@@ -85,6 +91,7 @@ _(Per the binding Documentation Maintenance Rule — all required before the nex
 | Phase                    | _e.g., Phase 0 — Foundations_ |
 | Version released         | _e.g., 0.2.0_                 |
 | Build / Types / Lint     | ⬜ pass                       |
+| Tests (`pnpm test`)      | ⬜ pass                       |
 | Security / Architecture  | ⬜ pass                       |
 | Responsive / Performance | ⬜ pass                       |
 | Documentation synced     | ⬜ pass                       |

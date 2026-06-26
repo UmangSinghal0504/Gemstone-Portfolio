@@ -36,10 +36,11 @@
 
 ## 4. Testing
 
-- **Core:** unit tests that run **without Payload/DB/network** (proves CMS-independence).
+- **Framework:** **Vitest**. Run all tests with `pnpm test` (Turbo runs each package's `vitest run`).
+- **Core:** unit tests that run **without Payload/DB/network**, using port fakes (proves CMS-independence). See `packages/core/src/services/health.service.test.ts` for the canonical example.
 - **Adapters:** integration tests against real/containerized services.
-- **Critical flows:** end-to-end tests (Playwright).
-- Tests are part of the Definition of Done (below).
+- **Critical flows:** end-to-end tests (Playwright) — added as user-facing flows land.
+- Tests are part of the Definition of Done (below) and run in CI.
 
 ---
 
@@ -76,7 +77,7 @@ For each phase:
 
 - [ ] Scope implemented and matches the roadmap.
 - [ ] Architecture boundaries respected (CI passes boundary checks).
-- [ ] Tests written and passing (core without Payload).
+- [ ] Tests written and passing (`pnpm test`; core without Payload).
 - [ ] Security rules honored (validation, authz, secrets, uploads).
 - [ ] Documentation updated (README, PROJECT_STATUS, ROADMAP, CHANGELOG, DEVELOPMENT_LOG, AI_CONTEXT, ADRs/decisions).
 - [ ] Glossary updated if any new term was introduced.

@@ -10,17 +10,17 @@
 
 ## Snapshot
 
-| Field                                 | Value                                                     |
-| ------------------------------------- | --------------------------------------------------------- |
-| **Current version**                   | `0.2.0`                                                   |
-| **Current phase**                     | Phase 0 — Foundations ✅ _built; awaiting Owner sign-off_ |
-| **Overall progress**                  | `~15%` (1 of 6 phases foundation-complete)                |
-| **Current sprint**                    | Sprint 0 — Foundations                                    |
-| **Current milestone**                 | Phase 0 Quality Gate → Owner approval                     |
-| **Current objective**                 | Approve Phase 0 and authorize Phase 1                     |
-| **Next phase**                        | Phase 1 — Luxury Portfolio + Full CMS                     |
-| **Estimated completion (next phase)** | ~3–4 weeks after approval                                 |
-| **Deployment path (development)**     | Path A — Free Tier                                        |
+| Field                                 | Value                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------- |
+| **Current version**                   | `0.3.0`                                                                   |
+| **Current phase**                     | Phase 1 — Luxury Portfolio + Full CMS ⚙️ _built; awaiting Owner sign-off_ |
+| **Overall progress**                  | `~30%` (2 of 6 phases foundation-complete)                                |
+| **Current sprint**                    | Sprint 1 — CMS Foundation                                                 |
+| **Current milestone**                 | Phase 1 Quality Gate → Owner approval                                     |
+| **Current objective**                 | Complete live runtime verification (DB) and approve Phase 1               |
+| **Next phase**                        | Phase 2 — Customer Accounts & Inquiries/CRM                               |
+| **Estimated completion (next phase)** | ~3–4 weeks after approval                                                 |
+| **Deployment path (development)**     | Path A — Free Tier (Neon Postgres + Vercel + R2)                          |
 
 ---
 
@@ -28,12 +28,12 @@
 
 ### ✅ Completed Phases
 
-- **Phase 0 — Foundations** (built & self-verified; pending Owner approval at the Quality Gate).
+- **Phase 0 — Foundations** (approved by Owner; PASS WITH MINOR ISSUES).
+- **Phase 1 — Luxury Portfolio + Full CMS** (built & self-verified; **pending Owner approval** + live runtime check).
 
 ### ⏭️ Remaining Phases
 
-- Phase 1 — Luxury Portfolio + Full CMS _(next)_
-- Phase 2 — Customer Accounts & Inquiries/CRM
+- Phase 2 — Customer Accounts & Inquiries/CRM _(next)_
 - Phase 3 — Inventory & E-commerce
 - Phase 4 — Internationalization & Analytics
 - Phase 5 — AI Layer (Search & Chatbot)
@@ -46,43 +46,49 @@
 
 ### Open Tasks
 
-- [ ] **Owner approval of Phase 0** (clear the [`QUALITY_GATE.md`](./QUALITY_GATE.md) and authorize Phase 1).
+- [ ] **Live runtime verification** of `apps/cms` (`pnpm start`) against a real PostgreSQL — blocked on a `DATABASE_URL` (Neon free tier) or local Docker in this environment.
+- [ ] **Owner approval of Phase 1** (clear [`QUALITY_GATE.md`](./QUALITY_GATE.md) and authorize Phase 2).
 
-### Completed Tasks
+### Completed Tasks (Phase 1)
 
-- [x] Architecture, security, governance, and documentation approved.
-- [x] `QUALITY_GATE.md` created (mandatory per-phase checklist).
-- [x] **Phase 0:** pnpm + Turborepo monorepo scaffolded.
-- [x] **Phase 0:** Hexagonal packages created — `core`, `contracts`, `ui`, `cms`, `adapters/payload`, `runtime`.
-- [x] **Phase 0:** ESLint import-boundary rules enforcing the architecture (Payload isolated; core purity; frontend restrictions).
-- [x] **Phase 0:** `apps/web` Next.js App Router app with luxury base layout, design tokens, and security headers.
-- [x] **Phase 0:** Health endpoint demonstrating the full ports/adapters flow, validated by a `contracts` DTO.
-- [x] **Phase 0:** GitHub Actions CI (lint → type-check → build).
-- [x] **Phase 0:** Verified locally — `type-check`, `lint`, `build`, and `format:check` all pass.
+- [x] **Testing foundation**: Vitest across the monorepo, `pnpm test`, core unit test proving CMS/DB/frontend-independent testability; Quality Gate + docs updated.
+- [x] **ADR-0006**: dedicated `apps/cms` Payload host (Option 2); docs updated.
+- [x] **`apps/cms`**: Next.js + Payload host (admin + REST + GraphQL), isolated from the public site.
+- [x] **PostgreSQL** wired via `@payloadcms/db-postgres`; Neon + local Docker documented (`docker-compose.yml`).
+- [x] **Authentication**: Payload auth on `users` with login-attempt limits, lockout, short-lived tokens, and RBAC (owner/admin/editor; sales/customer reserved).
+- [x] **18 collections + 3 globals** implemented (portable schema in `@gemstone/cms`).
+- [x] **Media library**: upload pipeline, image renditions, S3-or-local storage, metadata hooks (hash, dimensions, dominant colour).
+- [x] **Page builder**: 15-block library + reusable Sections.
+- [x] **SEO** (portable, plugin-free), **draft/publish + version history**, **audit fields** (createdBy/updatedBy).
+- [x] **Globals**: Site Settings (business/contact/social/maps/analytics/currency/brand/maintenance/default SEO), Navigation, Footer.
+- [x] Verified: `pnpm lint`, `pnpm type-check`, `pnpm test`, `pnpm build` all green; public app boots and `/api/health` returns `200` with `cms.configured: true`.
 
 ---
 
 ## Known Issues
 
-- _None._ Build, lint, and type-check are green. Live runtime smoke test of `/api/health` deferred (optional; the production build validates compilation and routing).
+- **Live CMS runtime not yet verified in this environment** — Docker is not installed and no managed Postgres credentials are available here, so `pnpm start` for `apps/cms` (which connects + runs migrations on first boot) could not be exercised. The public app (`apps/web`) was smoke-tested successfully. See Technical Debt.
 
 ---
 
 ## Risks
 
-| Risk                                     | Severity | Mitigation                                  |
-| ---------------------------------------- | -------- | ------------------------------------------- |
-| Scope is large and long-running          | Medium   | Strict phased delivery with approval gates. |
-| Self-hosting adds ops burden (if Path B) | Medium   | Coolify + Cloudflare + documented runbooks. |
-| CMS lock-in over time                    | Low      | Payload isolated behind adapter (ADR-0002). |
-| Documentation drift                      | Low      | Mandatory doc-sync at end of each phase.    |
+| Risk                                     | Severity | Mitigation                                                      |
+| ---------------------------------------- | -------- | --------------------------------------------------------------- |
+| Live runtime gate not closed locally     | Medium   | Provide `DATABASE_URL` (Neon) or Docker; one command to verify. |
+| Scope is large and long-running          | Medium   | Strict phased delivery with approval gates.                     |
+| Self-hosting adds ops burden (if Path B) | Medium   | Coolify + Cloudflare + documented runbooks.                     |
+| CMS lock-in over time                    | Low      | Payload isolated behind adapter (ADR-0002/0006).                |
+| Documentation drift                      | Low      | Mandatory doc-sync at end of each phase.                        |
 
 ---
 
 ## Technical Debt
 
-- **Live integration test** of the health endpoint not yet run (build-verified only). To be covered when a test harness is added.
-- **Payload runtime not yet wired** — intentional; the CMS adapter returns `configured: false` until Phase 1 (by design, not debt).
+- **Live `apps/cms` runtime verification pending** a PostgreSQL connection (Neon `DATABASE_URL` or Docker). All static gates (lint/type/test/build) pass and the public app runs.
+- **Payload generated types** (`payload-types.ts`) not committed; regenerate with `pnpm --filter @gemstone/cms-app generate:types` once a DB is available (not required for the current build — collections are referenced by slug).
+- **Public frontend rendering of CMS content** is intentionally deferred to later phases (Phase 1 delivers the CMS backend + admin; the storefront read-path lands next).
+- **Integration/e2e tests** for the adapter and admin flows to be added alongside the storefront read-path.
 
 ---
 

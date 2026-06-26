@@ -1,0 +1,41 @@
+# Local development services (optional).
+#
+# Use this when you prefer a fully offline database instead of Neon.
+# Start:  docker compose up -d
+# Then set in .env:
+#   DATABASE_URL=postgresql://gemstone:gemstone@localhost:5432/gemstone
+#
+# MinIO (S3-compatible) is included but commented out — enable it only when you
+# want to exercise the S3 media pipeline locally instead of local-disk storage.
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: gemstone-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gemstone
+      POSTGRES_PASSWORD: gemstone
+      POSTGRES_DB: gemstone
+    ports:
+      - '5432:5432'
+    volumes:
+      - gemstone_pgdata:/var/lib/postgresql/data
+
+  # minio:
+  #   image: minio/minio
+  #   container_name: gemstone-minio
+  #   command: server /data --console-address ":9001"
+  #   restart: unless-stopped
+  #   environment:
+  #     MINIO_ROOT_USER: gemstone
+  #     MINIO_ROOT_PASSWORD: gemstone123
+  #   ports:
+  #     - '9000:9000'
+  #     - '9001:9001'
+  #   volumes:
+  #     - gemstone_miniodata:/data
+
+volumes:
+  gemstone_pgdata:
+  # gemstone_miniodata:

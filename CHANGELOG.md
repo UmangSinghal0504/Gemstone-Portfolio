@@ -14,6 +14,39 @@ Work in progress for the next phase will be recorded here, then released under a
 
 ---
 
+## [0.3.0] — 2026-06-25 — Phase 1: Luxury Portfolio + Full CMS
+
+The content backend: a fully isolated Payload CMS with a portable schema, plus a testing foundation.
+
+### Added
+
+- **Testing foundation (Vitest)**: workspace-wide `pnpm test`; a core unit test proving `HealthService` runs with a port fake — no Payload, PostgreSQL, or frontend. CI now runs tests; Quality Gate adds a Tests section.
+- **`apps/cms`** (ADR-0006): dedicated Next.js application hosting the Payload **admin + REST + GraphQL**, on port `3001`. The public site (`apps/web`) remains 100% Payload-free.
+- **PostgreSQL** via `@payloadcms/db-postgres`; `docker-compose.yml` for local Postgres; Neon free tier documented for dev + Path A.
+- **Authentication & RBAC**: Payload auth on `users` (login-attempt limits, lockout, short-lived tokens); roles owner/admin/editor (sales/customer reserved); owner-only owner-role assignment.
+- **18 collections** (portable schema in `@gemstone/cms`): `pages`, `sections`, `gemstones`, `collections`, `categories`, `certificates`, `origins`, `treatments`, `laboratories`, `tags`, `blog-posts`, `blog-categories`, `testimonials`, `team-members`, `suppliers` (internal), `redirects`, `media`, `users`.
+- **3 globals**: Site Settings (business, contact, social, maps, analytics, default currency, brand assets, maintenance mode, default SEO), Navigation, Footer.
+- **Media library**: upload pipeline, responsive image renditions (thumbnail/card/hero/og), local-disk **or** S3-compatible storage (R2/MinIO) by env, and metadata enrichment (sha256 hash, width/height, dominant colour, kind).
+- **Page builder**: 15-block library (hero, rich text, galleries, gemstone/collection showcases, testimonials, team, features, stats, CTA, FAQ, video, contact, divider) + reusable **Sections**.
+- **Portable SEO** fields (no Payload SEO plugin), **draft/publish + version history** (autosave on Pages), **audit fields** (`createdBy`/`updatedBy`) maintained automatically.
+- **Gemstone refinements**: `featuredUntil`, `visibility`, `isInvestmentGrade`, `isRare`, `youtubeVideo`, `video360`, `displayPriority`, plus portfolio-mode pricing (Price on Request by default).
+
+### Architecture
+
+- **ADR-0006** accepted: Payload permitted only in `apps/cms`, `packages/cms`, `packages/adapters/payload`. `@gemstone/cms` split into a Payload-free root (constants) and a `@gemstone/cms/schema` subpath (imported only by `apps/cms`) so the public bundle never pulls Payload.
+- `PROJECT_RULES.md`, `ARCHITECTURE.md`, `AI_CONTEXT.md` updated for the dedicated CMS app.
+
+### Security
+
+- Auth hardening (lockout + token expiry), least-privilege RBAC across all collections, internal-only `suppliers` (staff-read), and gemstone `supplier` field hidden from public reads.
+
+### Notes
+
+- Verified locally: `lint`, `type-check`, `test`, `build` all pass; the public app boots and `/api/health` returns `200` with `cms.configured: true`.
+- **Pending:** live `apps/cms` runtime check (`pnpm start`) against a real PostgreSQL (Neon `DATABASE_URL` or Docker) — see `PROJECT_STATUS.md`.
+
+---
+
 ## [0.2.0] — 2026-06-25 — Phase 0: Foundations
 
 The architectural foundation: a Hexagonal monorepo that mechanically enforces its own boundaries.
