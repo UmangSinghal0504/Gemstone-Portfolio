@@ -163,7 +163,7 @@ async function main() {
       token = body?.token ?? null;
       const setCookie = res.headers.getSetCookie?.() ?? [];
       const pt = setCookie.find((c) => c.startsWith('payload-token='));
-      if (pt) cookie = pt.split(';')[0];
+      if (pt) cookie = pt.split(';')[0] ?? null;
       record('Authentication: temp admin login', res.ok && Boolean(token || cookie), `status ${res.status}`);
       if (!token && !cookie) throw new Error('Login failed — aborting.');
     }
