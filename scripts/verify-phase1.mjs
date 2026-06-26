@@ -5,6 +5,12 @@
  * pipeline, draft/publish workflow, and version history all work end-to-end.
  *
  * Usage: node scripts/verify-phase1.mjs   (CMS dev server must be running)
+ *
+ * IMPORTANT: This script creates the *first* Owner account (bootstrap). It only
+ * works when the users table is empty. If an Owner already exists, use:
+ *   node scripts/verify-phase1-complete.mjs
+ * which creates a temporary admin via overrideAccess, runs the same checks, and
+ * cleans up without touching the original Owner.
  */
 
 const BASE = process.env.CMS_URL ?? 'http://localhost:3001';
