@@ -2,7 +2,12 @@
  * @gemstone/ui — the luxury design system.
  *
  * Phase 0 establishes design tokens, the Tailwind preset, and the `cn` helper.
- * Reusable primitives (Button, Card, etc.) are added in Phase 1 on top of these
- * foundations. See ARCHITECTURE.md §15–§16.
+ * Phase 2.1a adds public layout shell components driven by CMS DTOs.
  */
 export { cn } from './utils/cn';
+export { Container } from './layout/Container';
+export type { ContainerProps } from './layout/Container';
+export { SiteHeader } from './layout/SiteHeader';
+export type { SiteHeaderProps } from './layout/SiteHeader';
+export { SiteFooter } from './layout/SiteFooter';
+export type { SiteFooterProps } from './layout/SiteFooter';

@@ -1,6 +1,6 @@
 # ADR-0007: Public Read Path via Adapter
 
-- **Status:** Proposed (pending Owner sign-off before Phase 2.1 implementation)
+- **Status:** Accepted
 - **Date:** 2026-06-26
 - **Deciders:** Owner, Software Architect
 - **Related:** ADR-0001 (Hexagonal), ADR-0002 (Payload as adapter), ADR-0006 (Dedicated CMS app), [`docs/architecture/public-read-path.md`](../architecture/public-read-path.md), [`docs/architecture/phase-2.1-implementation-plan.md`](../architecture/phase-2.1-implementation-plan.md)

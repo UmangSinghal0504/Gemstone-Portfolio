@@ -1,16 +1,14 @@
 /**
  * Phase 0 landing — a tasteful luxury placeholder.
  *
- * It is intentionally minimal: Phase 0 delivers the foundation, not the full
- * portfolio (that is Phase 1). The page demonstrates the design tokens and the
- * brand direction while the architecture is established beneath it.
+ * Wrapped by the `(site)` layout shell (header/footer from CMS globals).
+ * Full CMS page rendering arrives in Phase 2.1b.
  */
 import type { ReactElement } from 'react';
 
 export default function HomePage(): ReactElement {
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-ivory px-6 py-24 text-center">
-      {/* Subtle decorative frame */}
+    <section className="relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden px-6 py-24 text-center">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-6 border border-line sm:inset-10"
@@ -36,6 +34,6 @@ export default function HomePage(): ReactElement {
           Foundation Established — Crafting Begins
         </p>
       </div>
-    </main>
+    </section>
   );
 }

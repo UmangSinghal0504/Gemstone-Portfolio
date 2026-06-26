@@ -8,24 +8,62 @@
  */
 
 /** @type {import('next').NextConfig} */
+const cmsBaseUrl = process.env.CMS_BASE_URL ?? 'http://localhost:3001';
+
+function cmsRemotePatterns() {
+  try {
+    const { protocol, hostname } = new URL(cmsBaseUrl);
+    return [
+      {
+        protocol: protocol.replace(':', ''),
+        hostname,
+        pathname: '/api/media/file/**',
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
+function cmsImgSrcCsp() {
+  try {
+    const { origin } = new URL(cmsBaseUrl);
+    return `img-src 'self' data: blob: ${origin}`;
+  } catch {
+    return "img-src 'self' data: blob:";
+  }
+}
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  serverExternalPackages: [
+    'payload',
+    '@payloadcms/db-postgres',
+    '@payloadcms/drizzle',
+    '@payloadcms/richtext-lexical',
+    '@payloadcms/storage-s3',
+    '@payloadcms/plugin-cloud-storage',
+    'sharp',
+    'graphql',
+  ],
   transpilePackages: [
     '@gemstone/ui',
     '@gemstone/core',
     '@gemstone/contracts',
     '@gemstone/runtime',
     '@gemstone/adapter-payload',
-    '@gemstone/cms',
   ],
+  images: {
+    remotePatterns: cmsRemotePatterns(),
+  },
   // We run ESLint via Turbo in CI, not during `next build`.
   eslint: { ignoreDuringBuilds: true },
   async headers() {
     const csp = [
       "default-src 'self'",
       "base-uri 'self'",
-      "img-src 'self' data: blob:",
+      cmsImgSrcCsp(),
       "font-src 'self' data:",
       // Next.js requires inline styles; scripts allow inline/eval in dev tooling.
       "style-src 'self' 'unsafe-inline'",

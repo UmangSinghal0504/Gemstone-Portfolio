@@ -6,3 +6,5 @@
  * implements the same ports — nothing else in the app changes.
  */
 export { createPayloadCmsStatusAdapter } from './cms-status.adapter';
+export { createPayloadContentRepositories } from './create-content-repositories';
+export type { PayloadContentRepositories } from './create-content-repositories';

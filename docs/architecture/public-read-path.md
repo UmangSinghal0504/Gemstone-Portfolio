@@ -1,6 +1,6 @@
 # Public Read Path Architecture
 
-> **Status:** Approved for Phase 2.1 planning · **Last updated:** 2026-06-26  
+> **Status:** Phase 2.1a implemented · **Last updated:** 2026-06-26  
 > **Related:** [ADR-0001](../adr/0001-hexagonal-architecture.md), [ADR-0002](../adr/0002-payload-as-replaceable-cms-adapter.md), [ADR-0006](../adr/0006-dedicated-cms-app.md), [ADR-0007](../adr/0007-public-read-path-via-adapter.md), [Phase 2.1 Implementation Plan](./phase-2.1-implementation-plan.md)
 
 This document describes how the **public website** reads CMS content while preserving **Hexagonal Architecture**. It is the authoritative reference for the read-path layering and responsibilities.

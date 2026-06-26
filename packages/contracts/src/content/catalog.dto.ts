@@ -1,0 +1,42 @@
+import { z } from 'zod';
+
+import { mediaAssetDtoSchema } from './media.dto';
+import { seoMetadataDtoSchema } from './seo.dto';
+
+export const categoryDtoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  description: z.string().optional(),
+});
+
+export const collectionDtoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  subtitle: z.string().optional(),
+  coverImage: mediaAssetDtoSchema.optional(),
+  featured: z.boolean().optional(),
+  seo: seoMetadataDtoSchema.optional(),
+});
+
+export const gemstoneCardDtoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  shortDescription: z.string().optional(),
+  featuredImage: mediaAssetDtoSchema,
+  categoryName: z.string().optional(),
+  priceOnRequest: z.boolean(),
+  availability: z.enum(['available', 'reserved', 'sold', 'archived']).optional(),
+});
+
+export const gemstoneDtoSchema = gemstoneCardDtoSchema.extend({
+  description: z.string().optional(),
+  seo: seoMetadataDtoSchema.optional(),
+});
+
+export type CategoryDto = z.infer<typeof categoryDtoSchema>;
+export type CollectionDto = z.infer<typeof collectionDtoSchema>;
+export type GemstoneCardDto = z.infer<typeof gemstoneCardDtoSchema>;
+export type GemstoneDto = z.infer<typeof gemstoneDtoSchema>;

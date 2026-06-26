@@ -4,7 +4,7 @@
 >
 > **Glossary Rule (binding):** whenever a new **business**, **architectural**, or **technical** term is introduced (in docs or code), this file **MUST** be updated in the **same phase** (ideally the same PR). See `PROJECT_RULES.md` §10.
 >
-> **Last updated:** 2026-06-25
+> **Last updated:** 2026-06-26
 
 ---
 
@@ -71,6 +71,13 @@
 - **Slug** — a URL-safe identifier for a document (lowercase, hyphenated), auto-generated from a title/name and unique per collection.
 - **Audit Fields** — `createdBy` / `updatedBy` relationship fields maintained automatically on change for traceability.
 - **Field Hook / Collection Hook** — Payload lifecycle functions (e.g., `beforeValidate`, `beforeChange`) used here for slugging, audit, and media metadata — kept in the isolated CMS layer.
+- **ContentTransport** — adapter-private abstraction (ADR-0007) hiding whether CMS data is fetched via Local API, REST, GraphQL, or another backend. Repositories depend on this interface; only `packages/adapters/payload` implements it.
+- **CMS_BASE_URL** — transport-agnostic environment variable: the CMS host origin used to build absolute media and asset URLs in adapter mappers (e.g. `http://localhost:3001` in development).
+- **MediaAssetDto** — normalized media shape (`urls`, dimensions, `dominantColor`) consumed by UI components; mapped from Payload inside the adapter only.
+- **SeoService** — dedicated SEO use-case layer (not owned by `SiteService`); merges entity SEO with site defaults for `<head>` metadata.
+- **SearchRepositoryPort / SearchService** — architectural placeholders for future search backends (Postgres FTS, Meilisearch, etc.); no implementation in Phase 2.1a.
+- **AnalyticsPort / AnalyticsService** — architectural placeholders for future analytics event dispatch; no implementation in Phase 2.1a.
+- **CatalogService** — temporary orchestration layer for catalog reads in Phase 2.1; will split into Gemstone/Collection/Category services.
 - **Local API** — Payload's in-process data API (used inside `apps/cms` / the adapter only); the public site never calls it directly.
 - **FTS (Full-Text Search)** — Postgres text search; precursor to a dedicated search engine.
 - **pgvector** — a Postgres extension enabling vector/semantic (AI) search.

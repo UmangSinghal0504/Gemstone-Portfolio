@@ -5,3 +5,4 @@
  * clients). Independent of any CMS/adapter. See PROJECT_RULES.md §6.
  */
 export * from './health.dto';
+export * from './content';

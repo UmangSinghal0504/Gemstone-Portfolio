@@ -4,7 +4,7 @@
 >
 > **Documentation responsibilities:** this file owns **live status** (current phase, progress, active tasks, known issues, next milestone). [`README.md`](./README.md) only _mirrors_ a snapshot of it. [`ROADMAP.md`](./ROADMAP.md) owns **long-term planning** and future phases. If any status conflict arises, **this file wins.**
 >
-> **Last updated:** 2026-06-25
+> **Last updated:** 2026-06-26
 
 ---
 
@@ -12,14 +12,13 @@
 
 | Field                                 | Value                                                                     |
 | ------------------------------------- | ------------------------------------------------------------------------- |
-| **Current version**                   | `0.3.0`                                                                   |
-| **Current phase**                     | Phase 1 — Luxury Portfolio + Full CMS ⚙️ _built; awaiting Owner sign-off_ |
-| **Overall progress**                  | `~30%` (2 of 6 phases foundation-complete)                                |
-| **Current sprint**                    | Sprint 1 — CMS Foundation                                                 |
-| **Current milestone**                 | Phase 1 Quality Gate → Owner approval                                     |
-| **Current objective**                 | Complete live runtime verification (DB) and approve Phase 1               |
-| **Next phase**                        | Phase 2 — Customer Accounts & Inquiries/CRM                               |
-| **Estimated completion (next phase)** | ~3–4 weeks after approval                                                 |
+| **Current version**                   | `0.3.2` (Phase 2.1a foundation)                                           |
+| **Current phase**                     | Phase 2.1 — Public Website Integration ⚙️ _2.1a complete; awaiting 2.1b approval_ |
+| **Overall progress**                  | `~35%` (Phase 1 built; Phase 2.1a foundation wired)                       |
+| **Current sprint**                    | Phase 2.1 — Public read path                                              |
+| **Current milestone**                 | Phase 2.1a complete → Owner approval for 2.1b                             |
+| **Current objective**                 | Approve Phase 2.1a; begin Pages & SEO stub (2.1b)                         |
+| **Next phase milestone**              | Phase 2.1b — BlockRenderer, CMS pages, page metadata                      |
 | **Deployment path (development)**     | Path A — Free Tier (Neon Postgres + Vercel + R2)                          |
 
 ---
