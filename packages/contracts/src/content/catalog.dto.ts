@@ -27,16 +27,23 @@ export const gemstoneCardDtoSchema = z.object({
   shortDescription: z.string().optional(),
   featuredImage: mediaAssetDtoSchema,
   categoryName: z.string().optional(),
+  categorySlug: z.string().optional(),
   priceOnRequest: z.boolean(),
   availability: z.enum(['available', 'reserved', 'sold', 'archived']).optional(),
 });
 
+export const collectionDetailDtoSchema = collectionDtoSchema.extend({
+  gemstones: z.array(gemstoneCardDtoSchema),
+});
+
 export const gemstoneDtoSchema = gemstoneCardDtoSchema.extend({
-  description: z.string().optional(),
+  descriptionHtml: z.string().optional(),
   seo: seoMetadataDtoSchema.optional(),
+  relatedGemstones: z.array(gemstoneCardDtoSchema).optional(),
 });
 
 export type CategoryDto = z.infer<typeof categoryDtoSchema>;
 export type CollectionDto = z.infer<typeof collectionDtoSchema>;
+export type CollectionDetailDto = z.infer<typeof collectionDetailDtoSchema>;
 export type GemstoneCardDto = z.infer<typeof gemstoneCardDtoSchema>;
 export type GemstoneDto = z.infer<typeof gemstoneDtoSchema>;

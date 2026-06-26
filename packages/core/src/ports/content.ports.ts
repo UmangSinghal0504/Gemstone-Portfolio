@@ -2,6 +2,7 @@ import type {
   BlogPostCardDto,
   BlogPostDto,
   CategoryDto,
+  CollectionDetailDto,
   CollectionDto,
   FooterDto,
   GemstoneCardDto,
@@ -27,8 +28,13 @@ export interface SectionRepositoryPort {
 export interface CatalogRepositoryPort {
   findGemstoneBySlug(slug: string): Promise<GemstoneDto | null>;
   listGemstones(options?: { limit?: number; categorySlug?: string }): Promise<GemstoneCardDto[]>;
+  listFeaturedGemstones(options?: { limit?: number }): Promise<GemstoneCardDto[]>;
+  listGemstonesByIds(ids: string[]): Promise<GemstoneCardDto[]>;
+  listRelatedGemstones(gemstoneSlug: string, limit?: number): Promise<GemstoneCardDto[]>;
   findCollectionBySlug(slug: string): Promise<CollectionDto | null>;
+  findCollectionDetailBySlug(slug: string): Promise<CollectionDetailDto | null>;
   listCollections(options?: { limit?: number }): Promise<CollectionDto[]>;
+  listCollectionsByIds(ids: string[]): Promise<CollectionDto[]>;
   findCategoryBySlug(slug: string): Promise<CategoryDto | null>;
 }
 

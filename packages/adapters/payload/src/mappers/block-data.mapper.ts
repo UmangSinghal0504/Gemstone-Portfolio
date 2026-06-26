@@ -1,5 +1,6 @@
 import { mapLexicalToHtml } from './lexical.mapper';
 import { mapMediaAsset } from './media.mapper';
+import { extractRelationIds, extractRelationSlug } from './catalog.mapper';
 
 function mapMediaList(raw: unknown): ReturnType<typeof mapMediaAsset>[] {
   if (!Array.isArray(raw)) return [];
@@ -53,11 +54,14 @@ export function mapBlockData(blockType: string, raw: Record<string, unknown>): R
         subheading: (raw.subheading as string | undefined) ?? undefined,
         mode: (raw.mode as string | undefined) ?? 'manual',
         limit: typeof raw.limit === 'number' ? raw.limit : 6,
+        gemstoneIds: extractRelationIds(raw.gemstones),
+        categorySlug: extractRelationSlug(raw.category),
       };
 
     case 'collectionShowcase':
       return {
         heading: (raw.heading as string | undefined) ?? undefined,
+        collectionIds: extractRelationIds(raw.collections),
       };
 
     case 'testimonialsBlock':

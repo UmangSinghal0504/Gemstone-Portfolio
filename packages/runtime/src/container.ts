@@ -44,6 +44,7 @@ export interface Services {
 
 let cached: Services | undefined;
 let contentRepos: PayloadContentRepositories | undefined;
+let catalogService: CatalogService | undefined;
 
 const require = createRequire(import.meta.url);
 
@@ -56,12 +57,16 @@ function loadContentRepos(): PayloadContentRepositories {
   return contentRepos;
 }
 
+function getCatalogService(): CatalogService {
+  catalogService ??= createCatalogService({ catalog: loadContentRepos().catalog });
+  return catalogService;
+}
+
 export function getServices(): Services {
   if (!cached) {
     const cmsStatus = createPayloadCmsStatusAdapter();
     let siteService: SiteService | undefined;
     let pageService: PageService | undefined;
-    let catalogService: CatalogService | undefined;
     let editorialService: EditorialService | undefined;
     let searchService: SearchService | undefined;
     let analyticsService: AnalyticsService | undefined;
@@ -76,12 +81,12 @@ export function getServices(): Services {
         pageService ??= createPageService({
           pages: loadContentRepos().pages,
           sections: loadContentRepos().sections,
+          catalog: getCatalogService(),
         });
         return pageService;
       },
       get catalog() {
-        catalogService ??= createCatalogService({ catalog: loadContentRepos().catalog });
-        return catalogService;
+        return getCatalogService();
       },
       get editorial() {
         editorialService ??= createEditorialService({ editorial: loadContentRepos().editorial });
@@ -105,4 +110,5 @@ export function getServices(): Services {
 export function resetServices(): void {
   cached = undefined;
   contentRepos = undefined;
+  catalogService = undefined;
 }

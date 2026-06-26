@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PageDto } from '@gemstone/contracts';
 
 import { createPageService } from './page.service';
+import type { CatalogService } from './catalog.service';
 import type { PageRepositoryPort, SectionRepositoryPort } from '../ports/content.ports';
 
 describe('PageService', () => {
@@ -32,7 +33,17 @@ describe('PageService', () => {
           : null,
     };
 
-    const service = createPageService({ pages, sections });
+    const catalog = {
+      enrichPageBlocks: async (blocks: PageDto['layout']) => blocks,
+      getGemstoneBySlug: async () => null,
+      listGemstones: async () => [],
+      getCollectionBySlug: async () => null,
+      getCollectionDetailBySlug: async () => null,
+      listCollections: async () => [],
+      getCategoryBySlug: async () => null,
+    } satisfies CatalogService;
+
+    const service = createPageService({ pages, sections, catalog });
     const page = await service.getPublishedBySlug('home');
 
     expect(page?.layout).toHaveLength(2);

@@ -1,5 +1,15 @@
 import type { PageDto, SeoMetadataDto, SiteSettingsDto } from '@gemstone/contracts';
 
+/** Entity with SEO fields for catalog/detail metadata. */
+export interface CatalogSeoEntity {
+  name: string;
+  slug: string;
+  pathPrefix: string;
+  seo?: SeoMetadataDto;
+  fallbackDescription?: string;
+  ogImageUrl?: string;
+}
+
 /** Framework-neutral metadata shape (mapped to Next.js Metadata in apps/web). */
 export interface SiteMetadata {
   title: string;
@@ -42,19 +52,43 @@ export function createSeoService() {
       settings: SiteSettingsDto | null,
       siteUrl: string,
     ): SiteMetadata {
-      const merged = this.mergeSeoDefaults(page.seo, settings?.defaultSeo);
       const path = page.slug === 'home' ? '/' : `/${page.slug}`;
+      return this.buildCatalogMetadata(
+        {
+          name: page.title,
+          slug: page.slug,
+          pathPrefix: path,
+          seo: page.seo,
+        },
+        settings,
+        siteUrl,
+      );
+    },
+
+    buildCatalogMetadata(
+      entity: CatalogSeoEntity,
+      settings: SiteSettingsDto | null,
+      siteUrl: string,
+    ): SiteMetadata {
+      const merged = this.mergeSeoDefaults(entity.seo, settings?.defaultSeo);
+      const path =
+        entity.pathPrefix === '/'
+          ? '/'
+          : entity.pathPrefix.startsWith('/')
+            ? entity.pathPrefix
+            : `/${entity.pathPrefix.replace(/^\//, '')}`;
       const canonicalUrl = merged.canonicalUrl ?? new URL(path, siteUrl).toString();
 
       return {
-        title: merged.metaTitle ?? page.title,
+        title: merged.metaTitle ?? entity.name,
         description:
           merged.metaDescription ??
+          entity.fallbackDescription ??
           settings?.description ??
           'A curated house of rare and exceptional gemstones.',
         siteUrl,
         canonicalUrl,
-        ogImageUrl: merged.ogImageUrl ?? settings?.defaultSeo?.ogImageUrl,
+        ogImageUrl: merged.ogImageUrl ?? entity.ogImageUrl ?? settings?.defaultSeo?.ogImageUrl,
         noIndex: merged.noIndex ?? settings?.defaultSeo?.noIndex ?? true,
       };
     },

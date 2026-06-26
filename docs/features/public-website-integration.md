@@ -1,6 +1,6 @@
 # Public Website Integration (Phase 2.1)
 
-> **Status:** Phase 2.1b complete — awaiting Owner approval for 2.1c  
+> **Status:** Phase 2.1c complete — awaiting Owner approval for 2.1d  
 > **Last updated:** 2026-06-26  
 > **Related:** [Phase 2.1 Implementation Plan](../architecture/phase-2.1-implementation-plan.md), [Public Read Path](../architecture/public-read-path.md), [ADR-0007](../adr/0007-public-read-path-via-adapter.md)
 
@@ -21,7 +21,7 @@ Delivered in 2.1a:
 | `packages/ui` | `SiteHeader`, `SiteFooter`, `Container` (DTO props) |
 | `apps/web` | `(site)/layout.tsx` shell fetching globals via `SiteService` |
 
-**Not in 2.1a** (deferred): catalog/journal routes, redirects middleware, ISR polish (milestones 2.1c–2.1e).
+**Not in 2.1a** (deferred): journal routes, redirects middleware, ISR polish (milestones 2.1d–2.1e).
 
 ## Phase 2.1b — Pages & SEO (Complete)
 
@@ -31,6 +31,27 @@ Delivered in 2.1a:
 | `packages/core` | `PageService` section resolution, `SeoService.buildPageMetadata` |
 | `packages/ui` | `PageRenderer`, `BlockRenderer`, `CmsImage` |
 | `apps/web` | CMS home, catch-all `/[slug]`, per-page metadata |
+
+## Phase 2.1c — Catalog (Complete)
+
+| Layer | Deliverable |
+|-------|-------------|
+| `packages/contracts` | `CollectionDetailDto`, `GemstoneDto` extensions (`descriptionHtml`, `relatedGemstones`, `categorySlug`) |
+| `packages/core` | Extended `CatalogRepositoryPort`, `CatalogService.enrichPageBlocks`, `SeoService.buildCatalogMetadata`, `PageService` showcase enrichment |
+| `packages/adapters/payload` | Catalog mappers + repository (list by ids, featured, related, collection detail), `catalog.mapper.test.ts` |
+| `packages/ui` | `GemstoneCard`, `GemstoneDetail`, `CollectionCard`, `CollectionGrid`, showcase blocks in `BlockRenderer` |
+| `apps/web` | `/gemstones`, `/gemstones/[slug]`, `/collections`, `/collections/[slug]`, catalog SEO metadata |
+
+### Catalog routes
+
+| Route | Purpose |
+|-------|---------|
+| `/gemstones` | Public gemstone index; optional `?category={slug}` filter |
+| `/gemstones/[slug]` | Gemstone detail + related gemstones (same category) |
+| `/collections` | Collection index |
+| `/collections/[slug]` | Collection detail with nested gemstone cards |
+
+Showcase blocks (`gemstoneShowcase`, `collectionShowcase`) resolve at page-render time via `CatalogService.enrichPageBlocks` — manual IDs, category mode, featured mode, or default listing.
 
 ## Read Path
 
@@ -55,4 +76,4 @@ Payload documents are mapped inside `packages/adapters/payload/src/mappers/`. On
 
 ## Next Milestone
 
-**Phase 2.1c — Catalog:** gemstone/collection routes, showcase block resolution via `CatalogService`.
+**Phase 2.1d — Editorial:** journal/blog routes, remaining block types, redirects middleware.

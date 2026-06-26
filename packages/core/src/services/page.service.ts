@@ -1,10 +1,12 @@
 import type { PageBlockDto, PageDto } from '@gemstone/contracts';
 
+import type { CatalogService } from './catalog.service';
 import type { PageRepositoryPort, SectionRepositoryPort } from '../ports/content.ports';
 
 export interface PageServiceDeps {
   pages: PageRepositoryPort;
   sections: SectionRepositoryPort;
+  catalog: CatalogService;
 }
 
 async function resolveLayout(
@@ -33,23 +35,25 @@ async function resolveLayout(
 async function resolvePage(
   page: PageDto | null,
   sections: SectionRepositoryPort,
+  catalog: CatalogService,
 ): Promise<PageDto | null> {
   if (!page) return null;
   const layout = await resolveLayout(page.layout, sections);
-  return layout === page.layout ? page : { ...page, layout };
+  const enrichedLayout = await catalog.enrichPageBlocks(layout);
+  return { ...page, layout: enrichedLayout };
 }
 
-/** Fetches published CMS pages and resolves reusable section blocks. */
-export function createPageService({ pages, sections }: PageServiceDeps) {
+/** Fetches published CMS pages, resolves sections, and enriches catalog showcase blocks. */
+export function createPageService({ pages, sections, catalog }: PageServiceDeps) {
   return {
     async getPublishedBySlug(slug: string): Promise<PageDto | null> {
       const page = await pages.findPublishedBySlug(slug);
-      return resolvePage(page, sections);
+      return resolvePage(page, sections, catalog);
     },
 
     async getHomePage(): Promise<PageDto | null> {
       const page = await pages.findPublishedHome();
-      return resolvePage(page, sections);
+      return resolvePage(page, sections, catalog);
     },
   };
 }

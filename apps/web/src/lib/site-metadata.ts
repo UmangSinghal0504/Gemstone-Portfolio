@@ -61,3 +61,122 @@ export async function buildHomeMetadata(): Promise<Metadata> {
   return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
 }
 
+function mediaOgUrl(
+  asset: { urls: { large?: string; medium?: string; original: string } } | undefined,
+): string | undefined {
+  if (!asset) return undefined;
+  return asset.urls.large ?? asset.urls.medium ?? asset.urls.original;
+}
+
+export async function buildGemstoneListMetadata(categorySlug?: string): Promise<Metadata> {
+  const { catalog, site, seo } = getServices();
+  const siteUrl = getPublicSiteUrl();
+  const settings = await site.getSiteSettings();
+
+  if (categorySlug) {
+    const category = await catalog.getCategoryBySlug(categorySlug);
+    if (category) {
+      return toNextMetadata(
+        seo.buildCatalogMetadata(
+          {
+            name: category.name,
+            slug: category.slug,
+            pathPrefix: `/gemstones?category=${category.slug}`,
+            fallbackDescription: category.description,
+          },
+          settings,
+          siteUrl,
+        ),
+      );
+    }
+  }
+
+  return toNextMetadata(
+    seo.buildCatalogMetadata(
+      {
+        name: 'Gemstones',
+        slug: 'gemstones',
+        pathPrefix: '/gemstones',
+        fallbackDescription: 'Explore our curated selection of exceptional gemstones.',
+      },
+      settings,
+      siteUrl,
+    ),
+  );
+}
+
+export async function buildGemstoneDetailMetadata(slug: string): Promise<Metadata> {
+  const { catalog, site, seo } = getServices();
+  const siteUrl = getPublicSiteUrl();
+  const [gemstone, settings] = await Promise.all([
+    catalog.getGemstoneBySlug(slug),
+    site.getSiteSettings(),
+  ]);
+
+  if (!gemstone) {
+    return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
+  }
+
+  return toNextMetadata(
+    seo.buildCatalogMetadata(
+      {
+        name: gemstone.name,
+        slug: gemstone.slug,
+        pathPrefix: `/gemstones/${gemstone.slug}`,
+        seo: gemstone.seo,
+        fallbackDescription: gemstone.shortDescription,
+        ogImageUrl: mediaOgUrl(gemstone.featuredImage),
+      },
+      settings,
+      siteUrl,
+    ),
+  );
+}
+
+export async function buildCollectionListMetadata(): Promise<Metadata> {
+  const { site, seo } = getServices();
+  const siteUrl = getPublicSiteUrl();
+  const settings = await site.getSiteSettings();
+
+  return toNextMetadata(
+    seo.buildCatalogMetadata(
+      {
+        name: 'Collections',
+        slug: 'collections',
+        pathPrefix: '/collections',
+        fallbackDescription: 'Curated collections of rare and exceptional gemstones.',
+      },
+      settings,
+      siteUrl,
+    ),
+  );
+}
+
+export async function buildCollectionDetailMetadata(slug: string): Promise<Metadata> {
+  const { catalog, site, seo } = getServices();
+  const siteUrl = getPublicSiteUrl();
+  const [collection, settings] = await Promise.all([
+    catalog.getCollectionBySlug(slug),
+    site.getSiteSettings(),
+  ]);
+
+  if (!collection) {
+    return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
+  }
+
+  return toNextMetadata(
+    seo.buildCatalogMetadata(
+      {
+        name: collection.name,
+        slug: collection.slug,
+        pathPrefix: `/collections/${collection.slug}`,
+        seo: collection.seo,
+        fallbackDescription: collection.subtitle,
+        ogImageUrl: mediaOgUrl(collection.coverImage),
+      },
+      settings,
+      siteUrl,
+    ),
+  );
+}
+

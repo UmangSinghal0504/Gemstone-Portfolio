@@ -1,7 +1,9 @@
 import type { ReactElement } from 'react';
 
-import type { MediaAssetDto, PageBlockDto } from '@gemstone/contracts';
+import type { GemstoneCardDto, CollectionDto, MediaAssetDto, PageBlockDto } from '@gemstone/contracts';
 
+import { CollectionGrid } from '../catalog/CollectionGrid';
+import { GemstoneGrid } from '../catalog/GemstoneGrid';
 import { CmsImage } from '../media/CmsImage';
 import { cn } from '../utils/cn';
 
@@ -200,6 +202,34 @@ function ContactInfoBlock({ data }: { data: Record<string, unknown> }): ReactEle
   );
 }
 
+function asGemstoneCards(value: unknown): GemstoneCardDto[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is GemstoneCardDto =>
+      !!item && typeof item === 'object' && 'id' in item && 'slug' in item && 'featuredImage' in item,
+  );
+}
+
+function asCollectionDtos(value: unknown): CollectionDto[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is CollectionDto =>
+      !!item && typeof item === 'object' && 'id' in item && 'slug' in item && 'name' in item,
+  );
+}
+
+function GemstoneShowcaseBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const gemstones = asGemstoneCards(data.gemstones);
+  const heading = asString(data.heading);
+  return <GemstoneGrid gemstones={gemstones} heading={heading} />;
+}
+
+function CollectionShowcaseBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const collections = asCollectionDtos(data.collections);
+  const heading = asString(data.heading);
+  return <CollectionGrid collections={collections} heading={heading} />;
+}
+
 function PlaceholderBlock({ type, data }: { type: string; data: Record<string, unknown> }): ReactElement {
   const heading = asString(data.heading);
   return (
@@ -236,7 +266,9 @@ export function BlockRenderer({ block }: { block: PageBlockDto }): ReactElement 
     case 'contactInfo':
       return <ContactInfoBlock data={block.data} />;
     case 'gemstoneShowcase':
+      return <GemstoneShowcaseBlock data={block.data} />;
     case 'collectionShowcase':
+      return <CollectionShowcaseBlock data={block.data} />;
     case 'testimonialsBlock':
     case 'teamGrid':
       return <PlaceholderBlock type={block.type} data={block.data} />;
