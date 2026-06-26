@@ -42,6 +42,24 @@
 - **Critical flows:** end-to-end tests (Playwright) — added as user-facing flows land.
 - Tests are part of the Definition of Done (below) and run in CI.
 
+### CMS runtime verification (Phase 1 integration scripts)
+
+Two scripts exercise the live Payload CMS (`apps/cms` on `:3001`) against PostgreSQL. Both require the CMS dev server to be running and `DATABASE_URL` + `PAYLOAD_SECRET` in the root `.env`.
+
+| Script | When to use | Behaviour |
+| ------ | ----------- | --------- |
+| `scripts/verify-phase1.mjs` | **Fresh database** — `users` table is empty | Creates the **first Owner** account (bootstrap path via `createFirstUserOrAdmin`), then runs auth, RBAC, CRUD, media upload, draft/publish, and version-history checks via the REST API. |
+| `scripts/verify-phase1-complete.mjs` | **Normal development** — an Owner account already exists | Creates a **temporary admin** via Payload local API (`overrideAccess`), runs the same integration checks via REST, then **automatically deletes** the temporary user and all temporary records. The original Owner is **not modified**. |
+
+**Decision guide:**
+
+- First time setting up Postgres, or after intentionally wiping the `users` table → **`verify-phase1.mjs`**
+- Day-to-day development, CI smoke checks, or re-verifying after CMS changes when an Owner is already in the DB → **`verify-phase1-complete.mjs`**
+
+If `verify-phase1.mjs` fails with *"You are not allowed to perform this action"* on user creation, bootstrap is already closed — switch to **`verify-phase1-complete.mjs`**.
+
+Implementation detail: `verify-phase1-complete.mjs` is a root wrapper that delegates to `apps/cms/scripts/verify-phase1-complete.ts` via `pnpm exec payload run`.
+
 ---
 
 ## 5. Git Workflow

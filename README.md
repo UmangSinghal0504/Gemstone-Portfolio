@@ -112,6 +112,21 @@ pnpm build        # production build (Turborepo)
 
 The Payload admin is at **http://localhost:3001/admin**.
 
+### CMS runtime verification
+
+With the CMS dev server running on `:3001`, use one of two scripts depending on whether the database already has users:
+
+| Scenario | Script | What it does |
+| -------- | ------ | ------------ |
+| **Fresh database** (no users yet) | `node scripts/verify-phase1.mjs` | Bootstrap verification — creates the first Owner account and runs auth, RBAC, CRUD, media, draft/publish, and version checks end-to-end. |
+| **Normal development** (Owner already exists) | `node scripts/verify-phase1-complete.mjs` | Full integration verification — creates a temporary admin via `overrideAccess`, runs the same checks via REST, then deletes all temporary records. The original Owner is left untouched. |
+
+**Prerequisites:** `DATABASE_URL` and `PAYLOAD_SECRET` set in root `.env`; CMS dev server running (`pnpm --filter @gemstone/cms-app dev`).
+
+**Which script to use:** If you have already created an Owner (via the admin UI, REST API, or a prior verification run), use **`verify-phase1-complete.mjs`**. Use **`verify-phase1.mjs`** only on a pristine database with an empty `users` table — for example after a fresh Postgres setup or a deliberate reset.
+
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md) §4 for more detail.
+
 ---
 
 ## How To Use This README

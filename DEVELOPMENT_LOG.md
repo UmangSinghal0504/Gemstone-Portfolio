@@ -25,6 +25,26 @@
 
 ---
 
+## [2026-06-26] Phase 1 — Runtime verification scripts
+
+- **Objectives:** Document and stabilize CMS integration verification so contributors know which script to run after Owner bootstrap vs. on a fresh database.
+- **Work completed:**
+  - Added **`scripts/verify-phase1-complete.mjs`** (root wrapper) and **`apps/cms/scripts/verify-phase1-complete.ts`** (Payload CLI implementation) for full integration verification when an Owner already exists.
+  - Clarified **`scripts/verify-phase1.mjs`** as bootstrap-only (empty `users` table).
+  - Updated `README.md`, `CONTRIBUTING.md`, and this log with a decision guide for both scripts.
+- **Files created:** `scripts/verify-phase1-complete.mjs`, `apps/cms/scripts/verify-phase1-complete.ts`.
+- **Files modified:** `scripts/verify-phase1.mjs` (header docs), `README.md`, `CONTRIBUTING.md`, `DEVELOPMENT_LOG.md`.
+- **Architectural decisions:** No business-logic changes. Temporary verification admin is created/deleted via `overrideAccess` only inside the verification script; original Owner credentials remain hashed and unrecoverable (no seed script in repo).
+- **Security changes:** None — verification scripts are dev-only tooling; temporary admin is always cleaned up.
+- **Challenges encountered:** `verify-phase1.mjs` fails once bootstrap is closed (Owner exists) because Payload passwords are hashed and the bootstrap email from prior runs is not retrievable.
+- **Solutions applied:** `verify-phase1-complete.mjs` uses a disposable admin account for REST auth tests and removes all temporary records before exit; user count before/after is asserted unchanged.
+- **Performance improvements:** N/A.
+- **Technical debt:** `payload-types.ts` still not generated; consider adding verification to CI once a containerized Postgres service is available.
+- **Future TODOs:** Owner sign-off for Phase 1; begin Phase 2 planning after approval.
+- **Next phase:** Phase 2 — Customer Accounts & Inquiries/CRM (pending Owner approval of Phase 1).
+
+---
+
 ## [2026-06-25] Phase 1 — Luxury Portfolio + Full CMS
 
 - **Objectives:** Deliver the content backend — a fully isolated Payload CMS with a portable schema, authentication/RBAC, media library, page builder, SEO, and draft/version workflows — starting with a testing foundation. No Phase 2+ features (no CRM, inventory, customer accounts, payments, cart, orders, AI, multi-currency logic, or advanced search).
