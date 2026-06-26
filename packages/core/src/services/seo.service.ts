@@ -1,4 +1,4 @@
-import type { SeoMetadataDto, SiteSettingsDto } from '@gemstone/contracts';
+import type { PageDto, SeoMetadataDto, SiteSettingsDto } from '@gemstone/contracts';
 
 /** Framework-neutral metadata shape (mapped to Next.js Metadata in apps/web). */
 export interface SiteMetadata {
@@ -6,13 +6,14 @@ export interface SiteMetadata {
   titleTemplate?: string;
   description: string;
   siteUrl: string;
+  canonicalUrl?: string;
   ogImageUrl?: string;
   noIndex: boolean;
 }
 
 /**
  * SEO use cases — metadata, OG, canonical, sitemap, JSON-LD (future phases).
- * Phase 2.1a: minimal default site metadata from Site Settings only.
+ * Phase 2.1b: site defaults + per-page metadata merge.
  */
 export function createSeoService() {
   return {
@@ -30,8 +31,31 @@ export function createSeoService() {
         titleTemplate: `%s · ${businessName}`,
         description,
         siteUrl,
+        canonicalUrl: siteUrl,
         ogImageUrl: seo?.ogImageUrl,
         noIndex: seo?.noIndex ?? true,
+      };
+    },
+
+    buildPageMetadata(
+      page: PageDto,
+      settings: SiteSettingsDto | null,
+      siteUrl: string,
+    ): SiteMetadata {
+      const merged = this.mergeSeoDefaults(page.seo, settings?.defaultSeo);
+      const path = page.slug === 'home' ? '/' : `/${page.slug}`;
+      const canonicalUrl = merged.canonicalUrl ?? new URL(path, siteUrl).toString();
+
+      return {
+        title: merged.metaTitle ?? page.title,
+        description:
+          merged.metaDescription ??
+          settings?.description ??
+          'A curated house of rare and exceptional gemstones.',
+        siteUrl,
+        canonicalUrl,
+        ogImageUrl: merged.ogImageUrl ?? settings?.defaultSeo?.ogImageUrl,
+        noIndex: merged.noIndex ?? settings?.defaultSeo?.noIndex ?? true,
       };
     },
 

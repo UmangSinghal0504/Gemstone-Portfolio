@@ -1,6 +1,6 @@
 # Phase 2.1 — Public Website Integration
 
-> **Implementation plan (revised)** · **Status:** Phase 2.1a implemented — awaiting Owner approval for 2.1b · **Last updated:** 2026-06-26  
+> **Implementation plan (revised)** · **Status:** Phase 2.1b implemented — awaiting Owner approval for 2.1c · **Last updated:** 2026-06-26  
 > **Related:** [Public Read Path Architecture](./public-read-path.md), [ADR-0007](../adr/0007-public-read-path-via-adapter.md), [ADR-0006](../adr/0006-dedicated-cms-app.md)
 
 Phase 2.1 connects the public Next.js website to Payload CMS content via the hexagonal stack. **No customer accounts, CRM, search implementation, or analytics implementation** in this phase.

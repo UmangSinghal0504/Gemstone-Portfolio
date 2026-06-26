@@ -1,6 +1,6 @@
 # Public Website Integration (Phase 2.1)
 
-> **Status:** Phase 2.1a complete — foundation wired; awaiting Owner approval for 2.1b  
+> **Status:** Phase 2.1b complete — awaiting Owner approval for 2.1c  
 > **Last updated:** 2026-06-26  
 > **Related:** [Phase 2.1 Implementation Plan](../architecture/phase-2.1-implementation-plan.md), [Public Read Path](../architecture/public-read-path.md), [ADR-0007](../adr/0007-public-read-path-via-adapter.md)
 
@@ -21,7 +21,16 @@ Delivered in 2.1a:
 | `packages/ui` | `SiteHeader`, `SiteFooter`, `Container` (DTO props) |
 | `apps/web` | `(site)/layout.tsx` shell fetching globals via `SiteService` |
 
-**Not in 2.1a** (deferred): page routes, block renderer, catalog/journal routes, redirects middleware, ISR polish (milestones 2.1b–2.1e).
+**Not in 2.1a** (deferred): catalog/journal routes, redirects middleware, ISR polish (milestones 2.1c–2.1e).
+
+## Phase 2.1b — Pages & SEO (Complete)
+
+| Layer | Deliverable |
+|-------|-------------|
+| `packages/adapters/payload` | Block data mappers, Lexical→HTML, mapper boundary tests |
+| `packages/core` | `PageService` section resolution, `SeoService.buildPageMetadata` |
+| `packages/ui` | `PageRenderer`, `BlockRenderer`, `CmsImage` |
+| `apps/web` | CMS home, catch-all `/[slug]`, per-page metadata |
 
 ## Read Path
 
@@ -46,4 +55,4 @@ Payload documents are mapped inside `packages/adapters/payload/src/mappers/`. On
 
 ## Next Milestone
 
-**Phase 2.1b — Pages & SEO stub:** `BlockRenderer`, home + catch-all CMS pages, `SeoService` page metadata merge.
+**Phase 2.1c — Catalog:** gemstone/collection routes, showcase block resolution via `CatalogService`.

@@ -9,7 +9,7 @@ export function createPayloadPageRepository(transport: ContentTransport): PageRe
     async findPublishedBySlug(slug: string) {
       const doc = await transport.findOne('pages', {
         where: publishedWhere({ slug: { equals: slug } }),
-        depth: 1,
+        depth: 2,
       });
       return doc ? mapPage(doc) : null;
     },

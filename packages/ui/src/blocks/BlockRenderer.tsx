@@ -1,0 +1,246 @@
+import type { ReactElement } from 'react';
+
+import type { MediaAssetDto, PageBlockDto } from '@gemstone/contracts';
+
+import { CmsImage } from '../media/CmsImage';
+import { cn } from '../utils/cn';
+
+function asString(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+function asMedia(value: unknown): MediaAssetDto | undefined {
+  if (!value || typeof value !== 'object' || !('id' in value)) return undefined;
+  return value as MediaAssetDto;
+}
+
+function HeroBannerBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const background = asMedia(data.background);
+  const alignment = asString(data.alignment) ?? 'center';
+  const alignClass =
+    alignment === 'left' ? 'items-start text-left' : alignment === 'right' ? 'items-end text-right' : 'items-center text-center';
+
+  return (
+    <section className="relative min-h-[50vh] overflow-hidden bg-ink text-ivory">
+      {background ? (
+        <CmsImage asset={background} className="absolute inset-0 h-full w-full object-cover" priority />
+      ) : null}
+      {data.overlay !== false ? <div className="absolute inset-0 bg-ink/50" aria-hidden /> : null}
+      <div className={cn('relative z-10 mx-auto flex max-w-4xl flex-col px-6 py-24', alignClass)}>
+        <h1 className="font-serif text-4xl font-light sm:text-5xl">{String(data.heading ?? '')}</h1>
+        {data.subheading ? (
+          <p className="mt-6 max-w-2xl text-lg text-ivory/85">{String(data.subheading)}</p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function RichTextBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const width = asString(data.width) ?? 'normal';
+  const widthClass =
+    width === 'narrow' ? 'max-w-prose' : width === 'wide' ? 'max-w-5xl' : 'max-w-3xl';
+
+  return (
+    <section className="px-6 py-12">
+      <div
+        className={cn('mx-auto leading-relaxed text-ink/90', widthClass)}
+        dangerouslySetInnerHTML={{ __html: String(data.contentHtml ?? '') }}
+      />
+    </section>
+  );
+}
+
+function CallToActionBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  return (
+    <section className="border-y border-line bg-ivory px-6 py-16 text-center">
+      <div className="mx-auto max-w-2xl">
+        <h2 className="font-serif text-3xl font-light text-ink">{String(data.heading ?? '')}</h2>
+        {data.body ? <p className="mt-4 text-muted">{String(data.body)}</p> : null}
+        {data.buttonLabel && data.buttonURL ? (
+          <a
+            href={String(data.buttonURL)}
+            className="mt-8 inline-block border border-gold px-6 py-3 text-xs uppercase tracking-luxe text-ink hover:bg-gold/10"
+          >
+            {String(data.buttonLabel)}
+          </a>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function DividerBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const spacing = asString(data.spacing) ?? 'medium';
+  const py = spacing === 'small' ? 'py-6' : spacing === 'large' ? 'py-20' : 'py-12';
+  return (
+    <div className={cn('px-6', py)} aria-hidden>
+      <hr className="mx-auto max-w-7xl border-line" />
+    </div>
+  );
+}
+
+function MediaGalleryBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const images = Array.isArray(data.images)
+    ? data.images.map(asMedia).filter((m): m is MediaAssetDto => m != null)
+    : [];
+  const columns = asString(data.columns) ?? '3';
+  const gridClass =
+    columns === '2' ? 'grid-cols-2' : columns === '4' ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2 md:grid-cols-3';
+
+  return (
+    <section className="px-6 py-12">
+      {data.heading ? (
+        <h2 className="mb-8 text-center font-serif text-2xl font-light">{String(data.heading)}</h2>
+      ) : null}
+      <div className={cn('mx-auto grid max-w-6xl gap-4', gridClass)}>
+        {images.map((image) => (
+          <CmsImage key={image.id} asset={image} className="aspect-square w-full object-cover" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function FeatureGridBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const features = Array.isArray(data.features) ? data.features : [];
+  return (
+    <section className="px-6 py-12">
+      {data.heading ? (
+        <h2 className="mb-10 text-center font-serif text-2xl font-light">{String(data.heading)}</h2>
+      ) : null}
+      <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-3">
+        {features.map((item, index) => {
+          const feature = item as Record<string, unknown>;
+          const icon = asMedia(feature.icon);
+          return (
+            <div key={index} className="text-center">
+              {icon ? (
+                <CmsImage asset={icon} className="mx-auto mb-4 h-12 w-12 object-contain" />
+              ) : null}
+              <h3 className="font-serif text-lg">{String(feature.title ?? '')}</h3>
+              {feature.description ? (
+                <p className="mt-2 text-sm text-muted">{String(feature.description)}</p>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function StatsStripBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const stats = Array.isArray(data.stats) ? data.stats : [];
+  return (
+    <section className="border-y border-line bg-ink px-6 py-12 text-ivory">
+      <div className="mx-auto grid max-w-4xl gap-8 text-center sm:grid-cols-2 md:grid-cols-4">
+        {stats.map((item, index) => {
+          const stat = item as Record<string, unknown>;
+          return (
+            <div key={index}>
+              <p className="font-serif text-3xl">{String(stat.value ?? '')}</p>
+              <p className="mt-2 text-xs uppercase tracking-luxe text-ivory/70">
+                {String(stat.label ?? '')}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function FaqBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const items = Array.isArray(data.items) ? data.items : [];
+  return (
+    <section className="px-6 py-12">
+      {data.heading ? (
+        <h2 className="mb-8 text-center font-serif text-2xl font-light">{String(data.heading)}</h2>
+      ) : null}
+      <dl className="mx-auto max-w-3xl space-y-6">
+        {items.map((item, index) => {
+          const faq = item as Record<string, unknown>;
+          return (
+            <div key={index}>
+              <dt className="font-serif text-lg text-ink">{String(faq.question ?? '')}</dt>
+              <dd className="mt-2 text-muted">{String(faq.answer ?? '')}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
+function EmbedVideoBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  return (
+    <section className="px-6 py-12">
+      <div className="mx-auto max-w-4xl">
+        <div className="aspect-video bg-ink/5">
+          <iframe
+            src={String(data.url ?? '')}
+            title={String(data.caption ?? 'Embedded video')}
+            className="h-full w-full"
+            allowFullScreen
+          />
+        </div>
+        {data.caption ? <p className="mt-3 text-center text-sm text-muted">{String(data.caption)}</p> : null}
+      </div>
+    </section>
+  );
+}
+
+function ContactInfoBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  return (
+    <section className="px-6 py-12 text-center">
+      {data.heading ? <h2 className="font-serif text-2xl font-light">{String(data.heading)}</h2> : null}
+      {data.body ? <p className="mx-auto mt-4 max-w-prose text-muted">{String(data.body)}</p> : null}
+    </section>
+  );
+}
+
+function PlaceholderBlock({ type, data }: { type: string; data: Record<string, unknown> }): ReactElement {
+  const heading = asString(data.heading);
+  return (
+    <section className="px-6 py-12 text-center">
+      {heading ? <h2 className="font-serif text-2xl font-light text-ink">{heading}</h2> : null}
+      <p className="mt-4 text-sm uppercase tracking-luxe text-muted">
+        {type} — full rendering in a later phase
+      </p>
+    </section>
+  );
+}
+
+/** Renders a single CMS page block by type slug. Props from PageBlockDto only. */
+export function BlockRenderer({ block }: { block: PageBlockDto }): ReactElement {
+  switch (block.type) {
+    case 'heroBanner':
+      return <HeroBannerBlock data={block.data} />;
+    case 'richText':
+      return <RichTextBlock data={block.data} />;
+    case 'callToAction':
+      return <CallToActionBlock data={block.data} />;
+    case 'divider':
+      return <DividerBlock data={block.data} />;
+    case 'mediaGallery':
+      return <MediaGalleryBlock data={block.data} />;
+    case 'featureGrid':
+      return <FeatureGridBlock data={block.data} />;
+    case 'statsStrip':
+      return <StatsStripBlock data={block.data} />;
+    case 'faq':
+      return <FaqBlock data={block.data} />;
+    case 'embedVideo':
+      return <EmbedVideoBlock data={block.data} />;
+    case 'contactInfo':
+      return <ContactInfoBlock data={block.data} />;
+    case 'gemstoneShowcase':
+    case 'collectionShowcase':
+    case 'testimonialsBlock':
+    case 'teamGrid':
+      return <PlaceholderBlock type={block.type} data={block.data} />;
+    default:
+      return <PlaceholderBlock type={block.type} data={block.data} />;
+  }
+}

@@ -73,7 +73,10 @@ export function getServices(): Services {
         return siteService;
       },
       get pages() {
-        pageService ??= createPageService({ pages: loadContentRepos().pages });
+        pageService ??= createPageService({
+          pages: loadContentRepos().pages,
+          sections: loadContentRepos().sections,
+        });
         return pageService;
       },
       get catalog() {

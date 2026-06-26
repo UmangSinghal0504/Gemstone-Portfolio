@@ -1,20 +1,55 @@
-import type { PageDto } from '@gemstone/contracts';
+import type { PageBlockDto, PageDto } from '@gemstone/contracts';
 
-import type { PageRepositoryPort } from '../ports/content.ports';
+import type { PageRepositoryPort, SectionRepositoryPort } from '../ports/content.ports';
 
 export interface PageServiceDeps {
   pages: PageRepositoryPort;
+  sections: SectionRepositoryPort;
 }
 
-/** Fetches published CMS pages. Block resolution expands in Phase 2.1b. */
-export function createPageService({ pages }: PageServiceDeps) {
+async function resolveLayout(
+  layout: PageBlockDto[],
+  sections: SectionRepositoryPort,
+): Promise<PageBlockDto[]> {
+  const resolved: PageBlockDto[] = [];
+
+  for (const block of layout) {
+    if (block.type === 'reusableSection') {
+      const sectionId = block.data.sectionId;
+      if (typeof sectionId === 'string' && sectionId) {
+        const section = await sections.findPublishedById(sectionId);
+        if (section?.layout.length) {
+          resolved.push(...section.layout);
+          continue;
+        }
+      }
+    }
+    resolved.push(block);
+  }
+
+  return resolved;
+}
+
+async function resolvePage(
+  page: PageDto | null,
+  sections: SectionRepositoryPort,
+): Promise<PageDto | null> {
+  if (!page) return null;
+  const layout = await resolveLayout(page.layout, sections);
+  return layout === page.layout ? page : { ...page, layout };
+}
+
+/** Fetches published CMS pages and resolves reusable section blocks. */
+export function createPageService({ pages, sections }: PageServiceDeps) {
   return {
     async getPublishedBySlug(slug: string): Promise<PageDto | null> {
-      return pages.findPublishedBySlug(slug);
+      const page = await pages.findPublishedBySlug(slug);
+      return resolvePage(page, sections);
     },
 
     async getHomePage(): Promise<PageDto | null> {
-      return pages.findPublishedHome();
+      const page = await pages.findPublishedHome();
+      return resolvePage(page, sections);
     },
   };
 }

@@ -11,3 +11,8 @@ export { SiteHeader } from './layout/SiteHeader';
 export type { SiteHeaderProps } from './layout/SiteHeader';
 export { SiteFooter } from './layout/SiteFooter';
 export type { SiteFooterProps } from './layout/SiteFooter';
+export { CmsImage } from './media/CmsImage';
+export type { CmsImageProps } from './media/CmsImage';
+export { BlockRenderer } from './blocks/BlockRenderer';
+export { PageRenderer } from './blocks/PageRenderer';
+export type { PageRendererProps } from './blocks/PageRenderer';
