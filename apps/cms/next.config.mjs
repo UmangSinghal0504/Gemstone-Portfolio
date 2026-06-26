@@ -6,13 +6,17 @@ import { withPayload } from '@payloadcms/next/withPayload';
 /**
  * Next.js configuration for the dedicated Payload CMS host (ADR-0006).
  *
+ * Monorepo root settings follow official Next.js documentation:
+ * - turbopack.root: https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory
+ * - outputFileTracingRoot: https://nextjs.org/docs/app/api-reference/config/next-config-js/output
+ *
  * Payload bootstrap settings match the official blank template @ v3.85.1:
  * https://github.com/payloadcms/payload/tree/v3.85.1/templates/blank/next.config.ts
- *
- * Project-specific settings (monorepo, ADR-0006) are preserved alongside them.
  */
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
+// apps/cms → repo root (pnpm workspace + transpilePackages: @gemstone/cms)
+const monorepoRoot = path.resolve(dirname, '../..');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -20,7 +24,6 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@gemstone/cms'],
-  eslint: { ignoreDuringBuilds: true },
 
   // --- Official Payload blank template @ v3.85.1 ---
   // Allows next/image to load locally served media from the Payload REST API.
@@ -41,10 +44,14 @@ const nextConfig = {
 
     return webpackConfig;
   },
-  // Sets the Turbopack workspace root to this app directory (official template default).
+  // Resolve workspace-linked packages (pnpm workspace:*) and pnpm store paths.
+  // https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory
   turbopack: {
-    root: path.resolve(dirname),
+    root: monorepoRoot,
   },
+  // Include files from packages/ outside apps/cms in production traces.
+  // https://nextjs.org/docs/app/api-reference/config/next-config-js/output
+  outputFileTracingRoot: monorepoRoot,
 };
 
 // Second argument matches official template: do not bundle server packages in dev.

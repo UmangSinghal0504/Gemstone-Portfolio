@@ -5,7 +5,9 @@
  * portfolio (that is Phase 1). The page demonstrates the design tokens and the
  * brand direction while the architecture is established beneath it.
  */
-export default function HomePage() {
+import type { ReactElement } from 'react';
+
+export default function HomePage(): ReactElement {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-ivory px-6 py-24 text-center">
       {/* Subtle decorative frame */}
