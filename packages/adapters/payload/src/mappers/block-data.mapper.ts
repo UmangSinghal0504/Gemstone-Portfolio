@@ -68,11 +68,13 @@ export function mapBlockData(blockType: string, raw: Record<string, unknown>): R
       return {
         heading: (raw.heading as string | undefined) ?? undefined,
         mode: (raw.mode as string | undefined) ?? 'featured',
+        testimonialIds: extractRelationIds(raw.testimonials),
       };
 
     case 'teamGrid':
       return {
         heading: (raw.heading as string | undefined) ?? undefined,
+        memberIds: extractRelationIds(raw.members),
       };
 
     case 'featureGrid':

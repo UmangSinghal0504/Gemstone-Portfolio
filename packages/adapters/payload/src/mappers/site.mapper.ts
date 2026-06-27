@@ -18,6 +18,7 @@ export function mapSiteSettings(raw: Record<string, unknown>): SiteSettingsDto |
 
   const contact = raw.contact as Record<string, unknown> | undefined;
   const brand = raw.brand as Record<string, unknown> | undefined;
+  const maps = raw.maps as Record<string, unknown> | undefined;
   const maintenanceMode = raw.maintenanceMode as Record<string, unknown> | undefined;
   const social = Array.isArray(raw.social) ? raw.social : [];
 
@@ -50,6 +51,11 @@ export function mapSiteSettings(raw: Record<string, unknown>): SiteSettingsDto |
         return { platform, url };
       })
       .filter((s): s is NonNullable<typeof s> => s !== null),
+    maps: maps
+      ? {
+          googleMapsEmbedUrl: (maps.googleMapsEmbedURL as string | undefined) ?? undefined,
+        }
+      : undefined,
     brand: brand
       ? {
           logo: mapMediaAsset(brand.logo),

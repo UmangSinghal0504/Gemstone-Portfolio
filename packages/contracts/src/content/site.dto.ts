@@ -32,6 +32,10 @@ export const siteMaintenanceDtoSchema = z.object({
   message: z.string().optional(),
 });
 
+export const siteMapsDtoSchema = z.object({
+  googleMapsEmbedUrl: z.string().optional(),
+});
+
 export const siteSettingsDtoSchema = z.object({
   businessName: z.string(),
   legalName: z.string().optional(),
@@ -40,6 +44,7 @@ export const siteSettingsDtoSchema = z.object({
   description: z.string().optional(),
   contact: siteContactDtoSchema.optional(),
   social: z.array(siteSocialLinkDtoSchema).optional(),
+  maps: siteMapsDtoSchema.optional(),
   defaultCurrency: z.string().optional(),
   brand: siteBrandDtoSchema.optional(),
   maintenanceMode: siteMaintenanceDtoSchema.optional(),

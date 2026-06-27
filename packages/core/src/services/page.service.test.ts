@@ -4,7 +4,8 @@ import type { PageDto } from '@gemstone/contracts';
 
 import { createPageService } from './page.service';
 import type { CatalogService } from './catalog.service';
-import type { PageRepositoryPort, SectionRepositoryPort } from '../ports/content.ports';
+import type { EditorialService } from './editorial.service';
+import type { GlobalConfigRepositoryPort, PageRepositoryPort, SectionRepositoryPort } from '../ports/content.ports';
 
 describe('PageService', () => {
   it('expands reusableSection blocks from the section repository', async () => {
@@ -43,7 +44,19 @@ describe('PageService', () => {
       getCategoryBySlug: async () => null,
     } satisfies CatalogService;
 
-    const service = createPageService({ pages, sections, catalog });
+    const editorial = {
+      enrichPageBlocks: async (blocks: PageDto['layout']) => blocks,
+      listBlogPosts: async () => [],
+      getBlogPostBySlug: async () => null,
+    } satisfies EditorialService;
+
+    const globalConfig: GlobalConfigRepositoryPort = {
+      getSiteSettings: async () => null,
+      getNavigation: async () => null,
+      getFooter: async () => null,
+    };
+
+    const service = createPageService({ pages, sections, catalog, editorial, globalConfig });
     const page = await service.getPublishedBySlug('home');
 
     expect(page?.layout).toHaveLength(2);

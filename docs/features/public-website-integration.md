@@ -1,6 +1,6 @@
 # Public Website Integration (Phase 2.1)
 
-> **Status:** Phase 2.1c complete — awaiting Owner approval for 2.1d  
+> **Status:** Phase 2.1d complete — awaiting Owner approval for 2.1e  
 > **Last updated:** 2026-06-26  
 > **Related:** [Phase 2.1 Implementation Plan](../architecture/phase-2.1-implementation-plan.md), [Public Read Path](../architecture/public-read-path.md), [ADR-0007](../adr/0007-public-read-path-via-adapter.md)
 
@@ -53,6 +53,29 @@ Delivered in 2.1a:
 
 Showcase blocks (`gemstoneShowcase`, `collectionShowcase`) resolve at page-render time via `CatalogService.enrichPageBlocks` — manual IDs, category mode, featured mode, or default listing.
 
+## Phase 2.1d — Editorial & Redirects (Complete)
+
+| Layer | Deliverable |
+|-------|-------------|
+| `packages/contracts` | `TestimonialDto`, `TeamMemberDto`, `SiteSettingsDto.maps` |
+| `packages/core` | `EditorialService.enrichPageBlocks`, `RedirectService`, extended `PageService` (editorial + contact map enrichment) |
+| `packages/adapters/payload` | Lexical→HTML for blog posts, testimonial/team mappers, editorial repository tests |
+| `packages/ui` | `BlogPostCard`, `BlogPostDetail`, `BlogPostGrid`, `TestimonialsBlock`, `TeamGridBlock`, hero CTAs, contact map |
+| `apps/web` | `/journal`, `/journal/[slug]`, editorial SEO, redirect middleware + lookup API |
+
+### Journal routes
+
+| Route | Purpose |
+|-------|---------|
+| `/journal` | Published blog post index |
+| `/journal/[slug]` | Blog detail with rich text (`contentHtml`) |
+
+### Redirects
+
+CMS-managed redirects resolve via `middleware.ts` → `/api/redirects/lookup` → `RedirectService` → adapter (Payload hidden).
+
+All 15 CMS block types now render (no placeholders remaining).
+
 ## Read Path
 
 ```text
@@ -76,4 +99,4 @@ Payload documents are mapped inside `packages/adapters/payload/src/mappers/`. On
 
 ## Next Milestone
 
-**Phase 2.1d — Editorial:** journal/blog routes, remaining block types, redirects middleware.
+**Phase 2.1e — Polish:** ISR/caching, 404 enhancements, performance pass.

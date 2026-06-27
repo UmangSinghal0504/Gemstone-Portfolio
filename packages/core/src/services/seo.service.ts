@@ -80,10 +80,11 @@ export function createSeoService() {
       const canonicalUrl = merged.canonicalUrl ?? new URL(path, siteUrl).toString();
 
       return {
-        title: merged.metaTitle ?? entity.name,
+        title: entity.seo?.metaTitle ?? entity.name,
         description:
-          merged.metaDescription ??
+          entity.seo?.metaDescription ??
           entity.fallbackDescription ??
+          merged.metaDescription ??
           settings?.description ??
           'A curated house of rare and exceptional gemstones.',
         siteUrl,

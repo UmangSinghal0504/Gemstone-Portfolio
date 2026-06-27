@@ -1,12 +1,15 @@
-import type { PageBlockDto, PageDto } from '@gemstone/contracts';
+import type { PageBlockDto, PageDto, SiteSettingsDto } from '@gemstone/contracts';
 
 import type { CatalogService } from './catalog.service';
-import type { PageRepositoryPort, SectionRepositoryPort } from '../ports/content.ports';
+import type { EditorialService } from './editorial.service';
+import type { GlobalConfigRepositoryPort, PageRepositoryPort, SectionRepositoryPort } from '../ports/content.ports';
 
 export interface PageServiceDeps {
   pages: PageRepositoryPort;
   sections: SectionRepositoryPort;
   catalog: CatalogService;
+  editorial: EditorialService;
+  globalConfig: GlobalConfigRepositoryPort;
 }
 
 async function resolveLayout(
@@ -32,28 +35,53 @@ async function resolveLayout(
   return resolved;
 }
 
+function enrichContactInfoBlocks(
+  blocks: PageBlockDto[],
+  settings: SiteSettingsDto | null,
+): PageBlockDto[] {
+  const mapEmbedUrl = settings?.maps?.googleMapsEmbedUrl;
+
+  return blocks.map((block) => {
+    if (block.type !== 'contactInfo' || !block.data.showMap || !mapEmbedUrl) {
+      return block;
+    }
+    return { ...block, data: { ...block.data, mapEmbedUrl } };
+  });
+}
+
 async function resolvePage(
   page: PageDto | null,
   sections: SectionRepositoryPort,
   catalog: CatalogService,
+  editorial: EditorialService,
+  globalConfig: GlobalConfigRepositoryPort,
 ): Promise<PageDto | null> {
   if (!page) return null;
   const layout = await resolveLayout(page.layout, sections);
-  const enrichedLayout = await catalog.enrichPageBlocks(layout);
+  const catalogEnriched = await catalog.enrichPageBlocks(layout);
+  const editorialEnriched = await editorial.enrichPageBlocks(catalogEnriched);
+  const settings = await globalConfig.getSiteSettings();
+  const enrichedLayout = enrichContactInfoBlocks(editorialEnriched, settings);
   return { ...page, layout: enrichedLayout };
 }
 
-/** Fetches published CMS pages, resolves sections, and enriches catalog showcase blocks. */
-export function createPageService({ pages, sections, catalog }: PageServiceDeps) {
+/** Fetches published CMS pages, resolves sections, and enriches dynamic blocks. */
+export function createPageService({
+  pages,
+  sections,
+  catalog,
+  editorial,
+  globalConfig,
+}: PageServiceDeps) {
   return {
     async getPublishedBySlug(slug: string): Promise<PageDto | null> {
       const page = await pages.findPublishedBySlug(slug);
-      return resolvePage(page, sections, catalog);
+      return resolvePage(page, sections, catalog, editorial, globalConfig);
     },
 
     async getHomePage(): Promise<PageDto | null> {
       const page = await pages.findPublishedHome();
-      return resolvePage(page, sections, catalog);
+      return resolvePage(page, sections, catalog, editorial, globalConfig);
     },
   };
 }

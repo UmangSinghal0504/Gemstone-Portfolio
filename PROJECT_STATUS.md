@@ -12,13 +12,13 @@
 
 | Field                                 | Value                                                                     |
 | ------------------------------------- | ------------------------------------------------------------------------- |
-| **Current version**                   | `0.4.1-phase2.1b` (Phase 2.1c catalog wired locally)                      |
-| **Current phase**                     | Phase 2.1 — Public Website Integration ⚙️ _2.1c complete; awaiting 2.1d approval_ |
-| **Overall progress**                  | `~45%` (Phase 2.1a–c: read path + CMS pages + catalog)                    |
+| **Current version**                   | `0.4.2-phase2.1c` (Phase 2.1d editorial wired locally)                     |
+| **Current phase**                     | Phase 2.1 — Public Website Integration ⚙️ _2.1d complete; awaiting 2.1e approval_ |
+| **Overall progress**                  | `~52%` (Phase 2.1a–d: read path + catalog + journal + redirects)            |
 | **Current sprint**                    | Phase 2.1 — Public read path                                              |
-| **Current milestone**                 | Phase 2.1c complete → Owner approval for 2.1d                             |
-| **Current objective**                 | Approve Phase 2.1c; begin editorial integration (2.1d)                    |
-| **Next phase milestone**              | Phase 2.1d — Journal routes, redirects, remaining blocks                  |
+| **Current milestone**                 | Phase 2.1d complete → Owner approval for 2.1e                             |
+| **Current objective**                 | Approve Phase 2.1d; begin polish (2.1e)                                     |
+| **Next phase milestone**              | Phase 2.1e — ISR, 404 polish, performance                                 |
 | **Deployment path (development)**     | Path A — Free Tier (Neon Postgres + Vercel + R2)                          |
 
 ---

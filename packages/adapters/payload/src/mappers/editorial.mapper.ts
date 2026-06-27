@@ -5,6 +5,7 @@ import {
   type BlogPostDto,
 } from '@gemstone/contracts';
 
+import { mapLexicalToHtml } from './lexical.mapper';
 import { mapMediaAsset } from './media.mapper';
 import { mapSeoMetadata } from './seo.mapper';
 
@@ -36,7 +37,7 @@ export function mapBlogPost(raw: Record<string, unknown>): BlogPostDto | null {
 
   return blogPostDtoSchema.parse({
     ...card,
-    contentHtml: undefined,
+    contentHtml: mapLexicalToHtml(raw.content),
     seo: mapSeoMetadata(raw.seo),
   });
 }

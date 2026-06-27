@@ -180,3 +180,50 @@ export async function buildCollectionDetailMetadata(slug: string): Promise<Metad
   );
 }
 
+export async function buildJournalListMetadata(): Promise<Metadata> {
+  const { site, seo } = getServices();
+  const siteUrl = getPublicSiteUrl();
+  const settings = await site.getSiteSettings();
+
+  return toNextMetadata(
+    seo.buildCatalogMetadata(
+      {
+        name: 'Journal',
+        slug: 'journal',
+        pathPrefix: '/journal',
+        fallbackDescription: 'Stories, insights, and heritage from our atelier.',
+      },
+      settings,
+      siteUrl,
+    ),
+  );
+}
+
+export async function buildBlogPostMetadata(slug: string): Promise<Metadata> {
+  const { editorial, site, seo } = getServices();
+  const siteUrl = getPublicSiteUrl();
+  const [post, settings] = await Promise.all([
+    editorial.getBlogPostBySlug(slug),
+    site.getSiteSettings(),
+  ]);
+
+  if (!post) {
+    return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
+  }
+
+  return toNextMetadata(
+    seo.buildCatalogMetadata(
+      {
+        name: post.title,
+        slug: post.slug,
+        pathPrefix: `/journal/${post.slug}`,
+        seo: post.seo,
+        fallbackDescription: post.excerpt,
+        ogImageUrl: mediaOgUrl(post.featuredImage),
+      },
+      settings,
+      siteUrl,
+    ),
+  );
+}
+

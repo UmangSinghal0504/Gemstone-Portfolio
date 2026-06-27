@@ -11,6 +11,8 @@ import type {
   PageDto,
   RedirectDto,
   SiteSettingsDto,
+  TeamMemberDto,
+  TestimonialDto,
 } from '@gemstone/contracts';
 
 /** Published CMS page by slug. */
@@ -41,6 +43,9 @@ export interface CatalogRepositoryPort {
 export interface EditorialRepositoryPort {
   listBlogPosts(options?: { limit?: number; page?: number }): Promise<BlogPostCardDto[]>;
   findBlogPostBySlug(slug: string): Promise<BlogPostDto | null>;
+  listFeaturedTestimonials(options?: { limit?: number }): Promise<TestimonialDto[]>;
+  listTestimonialsByIds(ids: string[]): Promise<TestimonialDto[]>;
+  listTeamMembersByIds(ids: string[]): Promise<TeamMemberDto[]>;
 }
 
 export interface GlobalConfigRepositoryPort {

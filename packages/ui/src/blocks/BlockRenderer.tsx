@@ -1,7 +1,15 @@
 import type { ReactElement } from 'react';
 
-import type { GemstoneCardDto, CollectionDto, MediaAssetDto, PageBlockDto } from '@gemstone/contracts';
+import type {
+  CollectionDto,
+  GemstoneCardDto,
+  MediaAssetDto,
+  PageBlockDto,
+  TeamMemberDto,
+  TestimonialDto,
+} from '@gemstone/contracts';
 
+import { TeamGridBlock, TestimonialsBlock } from './EditorialBlocks';
 import { CollectionGrid } from '../catalog/CollectionGrid';
 import { GemstoneGrid } from '../catalog/GemstoneGrid';
 import { CmsImage } from '../media/CmsImage';
@@ -21,6 +29,9 @@ function HeroBannerBlock({ data }: { data: Record<string, unknown> }): ReactElem
   const alignment = asString(data.alignment) ?? 'center';
   const alignClass =
     alignment === 'left' ? 'items-start text-left' : alignment === 'right' ? 'items-end text-right' : 'items-center text-center';
+  const ctas = Array.isArray(data.ctas)
+    ? data.ctas.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
+    : [];
 
   return (
     <section className="relative min-h-[50vh] overflow-hidden bg-ink text-ivory">
@@ -32,6 +43,22 @@ function HeroBannerBlock({ data }: { data: Record<string, unknown> }): ReactElem
         <h1 className="font-serif text-4xl font-light sm:text-5xl">{String(data.heading ?? '')}</h1>
         {data.subheading ? (
           <p className="mt-6 max-w-2xl text-lg text-ivory/85">{String(data.subheading)}</p>
+        ) : null}
+        {ctas.length > 0 ? (
+          <div className="mt-10 flex flex-wrap gap-4">
+            {ctas.map((cta, index) => {
+              const style = asString(cta.style) ?? 'primary';
+              const className =
+                style === 'secondary'
+                  ? 'border border-ivory/60 px-6 py-3 text-xs uppercase tracking-luxe text-ivory hover:bg-ivory/10'
+                  : 'border border-gold bg-gold/10 px-6 py-3 text-xs uppercase tracking-luxe text-ivory hover:bg-gold/20';
+              return (
+                <a key={index} href={String(cta.url ?? '#')} className={className}>
+                  {String(cta.label ?? '')}
+                </a>
+              );
+            })}
+          </div>
         ) : null}
       </div>
     </section>
@@ -194,10 +221,23 @@ function EmbedVideoBlock({ data }: { data: Record<string, unknown> }): ReactElem
 }
 
 function ContactInfoBlock({ data }: { data: Record<string, unknown> }): ReactElement {
+  const mapEmbedUrl = asString(data.mapEmbedUrl);
+
   return (
     <section className="px-6 py-12 text-center">
       {data.heading ? <h2 className="font-serif text-2xl font-light">{String(data.heading)}</h2> : null}
       {data.body ? <p className="mx-auto mt-4 max-w-prose text-muted">{String(data.body)}</p> : null}
+      {data.showMap && mapEmbedUrl ? (
+        <div className="mx-auto mt-10 max-w-4xl overflow-hidden border border-line">
+          <iframe
+            src={mapEmbedUrl}
+            title="Location map"
+            className="aspect-video w-full"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -228,6 +268,37 @@ function CollectionShowcaseBlock({ data }: { data: Record<string, unknown> }): R
   const collections = asCollectionDtos(data.collections);
   const heading = asString(data.heading);
   return <CollectionGrid collections={collections} heading={heading} />;
+}
+
+function asTestimonials(value: unknown): TestimonialDto[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is TestimonialDto =>
+      !!item && typeof item === 'object' && 'id' in item && 'quote' in item && 'authorName' in item,
+  );
+}
+
+function asTeamMembers(value: unknown): TeamMemberDto[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (item): item is TeamMemberDto =>
+      !!item && typeof item === 'object' && 'id' in item && 'name' in item && 'role' in item,
+  );
+}
+
+function TestimonialsBlockWrapper({ data }: { data: Record<string, unknown> }): ReactElement {
+  return (
+    <TestimonialsBlock
+      heading={asString(data.heading)}
+      testimonials={asTestimonials(data.testimonials)}
+    />
+  );
+}
+
+function TeamGridBlockWrapper({ data }: { data: Record<string, unknown> }): ReactElement {
+  return (
+    <TeamGridBlock heading={asString(data.heading)} members={asTeamMembers(data.members)} />
+  );
 }
 
 function PlaceholderBlock({ type, data }: { type: string; data: Record<string, unknown> }): ReactElement {
@@ -270,8 +341,9 @@ export function BlockRenderer({ block }: { block: PageBlockDto }): ReactElement 
     case 'collectionShowcase':
       return <CollectionShowcaseBlock data={block.data} />;
     case 'testimonialsBlock':
+      return <TestimonialsBlockWrapper data={block.data} />;
     case 'teamGrid':
-      return <PlaceholderBlock type={block.type} data={block.data} />;
+      return <TeamGridBlockWrapper data={block.data} />;
     default:
       return <PlaceholderBlock type={block.type} data={block.data} />;
   }

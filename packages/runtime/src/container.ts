@@ -6,6 +6,7 @@ import {
   createEditorialService,
   createHealthService,
   createPageService,
+  createRedirectService,
   createSearchService,
   createSeoService,
   createSiteService,
@@ -14,6 +15,7 @@ import {
   type EditorialService,
   type HealthService,
   type PageService,
+  type RedirectService,
   type SearchService,
   type SeoService,
   type SiteService,
@@ -37,6 +39,7 @@ export interface Services {
   pages: PageService;
   catalog: CatalogService;
   editorial: EditorialService;
+  redirects: RedirectService;
   seo: SeoService;
   search: SearchService;
   analytics: AnalyticsService;
@@ -45,6 +48,8 @@ export interface Services {
 let cached: Services | undefined;
 let contentRepos: PayloadContentRepositories | undefined;
 let catalogService: CatalogService | undefined;
+let editorialService: EditorialService | undefined;
+let redirectService: RedirectService | undefined;
 
 const require = createRequire(import.meta.url);
 
@@ -62,12 +67,21 @@ function getCatalogService(): CatalogService {
   return catalogService;
 }
 
+function getEditorialService(): EditorialService {
+  editorialService ??= createEditorialService({ editorial: loadContentRepos().editorial });
+  return editorialService;
+}
+
+function getRedirectService(): RedirectService {
+  redirectService ??= createRedirectService({ redirects: loadContentRepos().redirects });
+  return redirectService;
+}
+
 export function getServices(): Services {
   if (!cached) {
     const cmsStatus = createPayloadCmsStatusAdapter();
     let siteService: SiteService | undefined;
     let pageService: PageService | undefined;
-    let editorialService: EditorialService | undefined;
     let searchService: SearchService | undefined;
     let analyticsService: AnalyticsService | undefined;
 
@@ -82,6 +96,8 @@ export function getServices(): Services {
           pages: loadContentRepos().pages,
           sections: loadContentRepos().sections,
           catalog: getCatalogService(),
+          editorial: getEditorialService(),
+          globalConfig: loadContentRepos().globalConfig,
         });
         return pageService;
       },
@@ -89,8 +105,10 @@ export function getServices(): Services {
         return getCatalogService();
       },
       get editorial() {
-        editorialService ??= createEditorialService({ editorial: loadContentRepos().editorial });
-        return editorialService;
+        return getEditorialService();
+      },
+      get redirects() {
+        return getRedirectService();
       },
       seo: createSeoService(),
       get search() {
@@ -111,4 +129,6 @@ export function resetServices(): void {
   cached = undefined;
   contentRepos = undefined;
   catalogService = undefined;
+  editorialService = undefined;
+  redirectService = undefined;
 }
