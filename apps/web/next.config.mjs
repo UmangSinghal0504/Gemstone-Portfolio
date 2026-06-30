@@ -1,11 +1,18 @@
 /**
  * Next.js configuration.
  *
- * - `transpilePackages`: workspace packages are consumed as TypeScript source,
- *   so Next compiles them directly (no separate build step per package).
- * - `headers()`: baseline security headers (see SECURITY.md §4). The CSP is
- *   delivered in Report-Only mode first; it will be tuned and then enforced.
+ * - `transpilePackages`: workspace packages consumed as TypeScript source by Next.
+ *   `@gemstone/adapter-payload` is transpiled for the lazy content path; Payload/sharp
+ *   and CMS schema remain Node externals (see serverExternalPackages).
+ * - `serverExternalPackages`: native/heavy CMS deps resolved at runtime, not bundled.
+ * - `headers()`: baseline security headers (see SECURITY.md §4).
  */
+
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+const monorepoRoot = path.resolve(dirname, '../..');
 
 /** @type {import('next').NextConfig} */
 const cmsBaseUrl = process.env.CMS_BASE_URL ?? 'http://localhost:3001';
@@ -54,6 +61,10 @@ const nextConfig = {
     '@gemstone/runtime',
     '@gemstone/adapter-payload',
   ],
+  turbopack: {
+    root: monorepoRoot,
+  },
+  outputFileTracingRoot: monorepoRoot,
   images: {
     remotePatterns: cmsRemotePatterns(),
   },

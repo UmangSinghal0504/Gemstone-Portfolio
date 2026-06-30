@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getServices } from '@gemstone/runtime';
+import { getContentServices } from '../../../../lib/cms-services';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +11,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: 'Missing path' }, { status: 400 });
   }
 
-  const { redirects } = getServices();
+  const { redirects } = await getContentServices();
   const redirect = await redirects.findRedirect(path);
 
   if (!redirect) {

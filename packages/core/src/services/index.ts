@@ -4,6 +4,8 @@ export * from './page.service';
 export * from './catalog.service';
 export * from './editorial.service';
 export * from './redirect.service';
+export * from './sitemap.service';
 export * from './seo.service';
 export * from './search.service';
 export * from './analytics.service';
+export * from './inquiry.service';

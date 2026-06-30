@@ -1,8 +1,9 @@
 import type { ReactElement } from 'react';
 
-import type { GemstoneCardDto } from '@gemstone/contracts';
+import type { GemstoneCardDto, GemstoneDto } from '@gemstone/contracts';
 
 import { CmsImage } from '../media/CmsImage';
+import { GemstoneMediaGallery } from './GemstoneMediaGallery';
 import { GemstoneGrid } from './GemstoneGrid';
 import { cn } from '../utils/cn';
 
@@ -52,17 +53,21 @@ export function GemstoneCard({
 }
 
 export interface GemstoneDetailProps {
-  gemstone: {
-    name: string;
-    slug: string;
-    shortDescription?: string;
-    descriptionHtml?: string;
-    featuredImage: GemstoneCardDto['featuredImage'];
-    categoryName?: string;
-    categorySlug?: string;
-    priceOnRequest: boolean;
-    relatedGemstones?: GemstoneCardDto[];
-  };
+  gemstone: Pick<
+    GemstoneDto,
+    | 'name'
+    | 'slug'
+    | 'shortDescription'
+    | 'descriptionHtml'
+    | 'featuredImage'
+    | 'galleryImages'
+    | 'video360'
+    | 'youtubeVideoUrl'
+    | 'categoryName'
+    | 'categorySlug'
+    | 'priceOnRequest'
+    | 'relatedGemstones'
+  >;
   className?: string;
 }
 
@@ -71,9 +76,12 @@ export function GemstoneDetail({ gemstone, className }: GemstoneDetailProps): Re
   return (
     <div className={cn('px-6 py-12', className)}>
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2">
-        <div className="aspect-square overflow-hidden bg-ink/5">
-          <CmsImage asset={gemstone.featuredImage} className="h-full w-full object-cover" priority />
-        </div>
+        <GemstoneMediaGallery
+          featuredImage={gemstone.featuredImage}
+          galleryImages={gemstone.galleryImages}
+          video360={gemstone.video360}
+          youtubeVideoUrl={gemstone.youtubeVideoUrl}
+        />
         <div>
           {gemstone.categoryName && gemstone.categorySlug ? (
             <a

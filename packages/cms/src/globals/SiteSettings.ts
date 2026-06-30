@@ -39,6 +39,8 @@ export const SiteSettings: GlobalConfig = {
                 { name: 'addressLine1', type: 'text' },
                 { name: 'addressLine2', type: 'text' },
                 { name: 'city', type: 'text' },
+                { name: 'state', type: 'text', admin: { description: 'State or province.' } },
+                { name: 'postalCode', type: 'text', admin: { description: 'ZIP or postal code.' } },
                 { name: 'country', type: 'text' },
                 { name: 'businessHours', type: 'textarea' },
               ],

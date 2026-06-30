@@ -9,7 +9,23 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { s3Storage } from '@payloadcms/storage-s3';
 import sharp from 'sharp';
 
-import { collections, globals } from '@gemstone/cms/schema';
+import { collections as schemaCollections, globals } from '@gemstone/cms/schema';
+import { mediaMetadataBeforeChange } from '@gemstone/cms/hooks/media-metadata';
+
+const collections = schemaCollections.map((collection) =>
+  collection.slug === 'media'
+    ? {
+        ...collection,
+        hooks: {
+          ...collection.hooks,
+          beforeChange: [
+            mediaMetadataBeforeChange,
+            ...(collection.hooks?.beforeChange ?? []),
+          ],
+        },
+      }
+    : collection,
+);
 
 /**
  * Payload configuration (composition for the CMS host — ADR-0006).
@@ -40,6 +56,11 @@ export default buildConfig({
   admin: {
     user: 'users',
     importMap: { baseDir: path.resolve(dirname) },
+    components: {
+      logout: {
+        Button: '/components/admin/LogoutButton#LogoutButton',
+      },
+    },
     meta: {
       titleSuffix: ' · Gemstone CMS',
     },

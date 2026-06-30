@@ -3,6 +3,14 @@ import type { Metadata } from 'next';
 import type { SiteMetadata } from '@gemstone/core';
 import { getServices } from '@gemstone/runtime';
 
+import { getContentServices } from './cms-services';
+
+import {
+  getCachedHomePage,
+  getCachedPageBySlug,
+  getCachedSiteSettings,
+} from './cached-services';
+
 /** Maps framework-neutral SiteMetadata to Next.js Metadata (apps/web only). */
 export function toNextMetadata(meta: SiteMetadata): Metadata {
   const title: Metadata['title'] = meta.titleTemplate
@@ -23,6 +31,12 @@ export function toNextMetadata(meta: SiteMetadata): Metadata {
       url: canonical,
       ...(meta.ogImageUrl ? { images: [{ url: meta.ogImageUrl }] } : {}),
     },
+    twitter: {
+      card: meta.ogImageUrl ? 'summary_large_image' : 'summary',
+      title: meta.title,
+      description: meta.description,
+      ...(meta.ogImageUrl ? { images: [meta.ogImageUrl] } : {}),
+    },
     robots: {
       index: !meta.noIndex,
       follow: !meta.noIndex,
@@ -35,11 +49,11 @@ export function getPublicSiteUrl(): string {
 }
 
 export async function buildPageMetadataForSlug(slug: string): Promise<Metadata> {
-  const { pages, site, seo } = getServices();
+  const { seo } = getServices();
   const siteUrl = getPublicSiteUrl();
   const [page, settings] = await Promise.all([
-    pages.getPublishedBySlug(slug),
-    site.getSiteSettings(),
+    getCachedPageBySlug(slug),
+    getCachedSiteSettings(),
   ]);
 
   if (page) {
@@ -50,9 +64,9 @@ export async function buildPageMetadataForSlug(slug: string): Promise<Metadata> 
 }
 
 export async function buildHomeMetadata(): Promise<Metadata> {
-  const { pages, site, seo } = getServices();
+  const { seo } = getServices();
   const siteUrl = getPublicSiteUrl();
-  const [page, settings] = await Promise.all([pages.getHomePage(), site.getSiteSettings()]);
+  const [page, settings] = await Promise.all([getCachedHomePage(), getCachedSiteSettings()]);
 
   if (page) {
     return toNextMetadata(seo.buildPageMetadata(page, settings, siteUrl));
@@ -69,9 +83,9 @@ function mediaOgUrl(
 }
 
 export async function buildGemstoneListMetadata(categorySlug?: string): Promise<Metadata> {
-  const { catalog, site, seo } = getServices();
+  const { catalog, seo } = await getContentServices();
   const siteUrl = getPublicSiteUrl();
-  const settings = await site.getSiteSettings();
+  const settings = await getCachedSiteSettings();
 
   if (categorySlug) {
     const category = await catalog.getCategoryBySlug(categorySlug);
@@ -106,11 +120,11 @@ export async function buildGemstoneListMetadata(categorySlug?: string): Promise<
 }
 
 export async function buildGemstoneDetailMetadata(slug: string): Promise<Metadata> {
-  const { catalog, site, seo } = getServices();
+  const { catalog, seo } = await getContentServices();
   const siteUrl = getPublicSiteUrl();
   const [gemstone, settings] = await Promise.all([
     catalog.getGemstoneBySlug(slug),
-    site.getSiteSettings(),
+    getCachedSiteSettings(),
   ]);
 
   if (!gemstone) {
@@ -134,9 +148,9 @@ export async function buildGemstoneDetailMetadata(slug: string): Promise<Metadat
 }
 
 export async function buildCollectionListMetadata(): Promise<Metadata> {
-  const { site, seo } = getServices();
+  const { seo } = getServices();
   const siteUrl = getPublicSiteUrl();
-  const settings = await site.getSiteSettings();
+  const settings = await getCachedSiteSettings();
 
   return toNextMetadata(
     seo.buildCatalogMetadata(
@@ -153,11 +167,11 @@ export async function buildCollectionListMetadata(): Promise<Metadata> {
 }
 
 export async function buildCollectionDetailMetadata(slug: string): Promise<Metadata> {
-  const { catalog, site, seo } = getServices();
+  const { catalog, seo } = await getContentServices();
   const siteUrl = getPublicSiteUrl();
   const [collection, settings] = await Promise.all([
     catalog.getCollectionBySlug(slug),
-    site.getSiteSettings(),
+    getCachedSiteSettings(),
   ]);
 
   if (!collection) {
@@ -181,9 +195,9 @@ export async function buildCollectionDetailMetadata(slug: string): Promise<Metad
 }
 
 export async function buildJournalListMetadata(): Promise<Metadata> {
-  const { site, seo } = getServices();
+  const { seo } = getServices();
   const siteUrl = getPublicSiteUrl();
-  const settings = await site.getSiteSettings();
+  const settings = await getCachedSiteSettings();
 
   return toNextMetadata(
     seo.buildCatalogMetadata(
@@ -200,11 +214,11 @@ export async function buildJournalListMetadata(): Promise<Metadata> {
 }
 
 export async function buildBlogPostMetadata(slug: string): Promise<Metadata> {
-  const { editorial, site, seo } = getServices();
+  const { editorial, seo } = await getContentServices();
   const siteUrl = getPublicSiteUrl();
   const [post, settings] = await Promise.all([
     editorial.getBlogPostBySlug(slug),
-    site.getSiteSettings(),
+    getCachedSiteSettings(),
   ]);
 
   if (!post) {

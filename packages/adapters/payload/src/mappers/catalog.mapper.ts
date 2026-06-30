@@ -27,6 +27,25 @@ function categoryFields(raw: unknown): { name?: string; slug?: string } {
   return { name: cat?.name ?? undefined, slug: cat?.slug ?? undefined };
 }
 
+function mapMediaList(raw: unknown) {
+  if (!Array.isArray(raw)) return [];
+  return raw.map(mapMediaAsset).filter((m): m is NonNullable<ReturnType<typeof mapMediaAsset>> => m != null);
+}
+
+function mapGemstoneMedia(raw: Record<string, unknown> | undefined) {
+  const youtubeRaw = raw?.youtubeVideo;
+  const youtubeVideoUrl =
+    typeof youtubeRaw === 'string' && youtubeRaw.trim() ? youtubeRaw.trim() : undefined;
+
+  const galleryImages = mapMediaList(raw?.gallery);
+
+  return {
+    galleryImages: galleryImages.length > 0 ? galleryImages : undefined,
+    video360: mapMediaAsset(raw?.video360) ?? undefined,
+    youtubeVideoUrl,
+  };
+}
+
 export function mapGemstoneCard(raw: Record<string, unknown>): GemstoneCardDto | null {
   const id = raw.id != null ? String(raw.id) : undefined;
   const name = String(raw.name ?? '').trim();
@@ -62,8 +81,11 @@ export function mapGemstone(raw: Record<string, unknown>): GemstoneDto | null {
   const card = mapGemstoneCard(raw);
   if (!card) return null;
 
+  const media = raw.media as Record<string, unknown> | undefined;
+
   return gemstoneDtoSchema.parse({
     ...card,
+    ...mapGemstoneMedia(media),
     descriptionHtml: mapLexicalToHtml(raw.description),
     seo: mapSeoMetadata(raw.seo),
   });

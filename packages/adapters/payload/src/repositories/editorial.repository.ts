@@ -3,7 +3,7 @@ import type { EditorialRepositoryPort } from '@gemstone/core';
 import { mapTeamMember, mapTestimonial } from '../mappers/editorial-blocks.mapper';
 import { mapBlogPost, mapBlogPostCard } from '../mappers/editorial.mapper';
 import type { ContentTransport } from '../transport/content-transport.port';
-import { publishedWhere } from './query.helpers';
+import { docSeoNoIndex, publishedWhere } from './query.helpers';
 
 function parseNumericIds(ids: string[]): number[] {
   return ids.map(Number).filter((n) => Number.isFinite(n));
@@ -84,6 +84,29 @@ export function createPayloadEditorialRepository(
       return mapped.sort(
         (a, b) => (order.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.id) ?? Number.MAX_SAFE_INTEGER),
       );
+    },
+
+    async listPublishedBlogSlugs() {
+      const docs = await transport.findMany('blog-posts', {
+        where: publishedWhere(),
+        depth: 0,
+        limit: 500,
+        sort: '-publishedAt',
+      });
+      const slugs: Array<{ slug: string; publishedAt?: string }> = [];
+      for (const doc of docs) {
+        if (docSeoNoIndex(doc)) continue;
+        const slug = String(doc.slug ?? '').trim();
+        if (!slug) continue;
+        const publishedAt =
+          typeof doc.publishedAt === 'string'
+            ? doc.publishedAt
+            : doc.publishedAt instanceof Date
+              ? doc.publishedAt.toISOString()
+              : undefined;
+        slugs.push(publishedAt ? { slug, publishedAt } : { slug });
+      }
+      return slugs;
     },
   };
 }

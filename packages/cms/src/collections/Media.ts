@@ -1,7 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { anyone, isAdmin, isAdminOrEditor } from '../access';
 import { auditBeforeChange, auditFields } from '../fields/audit';
-import { mediaMetadataBeforeChange } from '../hooks/media-metadata';
 
 /**
  * Single upload collection for photos, videos, and documents (e.g. certificate
@@ -41,7 +40,7 @@ export const Media: CollectionConfig = {
     ],
   },
   hooks: {
-    beforeChange: [mediaMetadataBeforeChange, auditBeforeChange],
+    beforeChange: [auditBeforeChange],
   },
   fields: [
     {

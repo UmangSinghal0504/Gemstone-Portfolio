@@ -1,7 +1,7 @@
 # Public Website Integration (Phase 2.1)
 
-> **Status:** Phase 2.1d complete — awaiting Owner approval for 2.1e  
-> **Last updated:** 2026-06-26  
+> **Status:** Phase 2.1 complete — awaiting Owner approval for Phase 2.2  
+> **Last updated:** 2026-06-27  
 > **Related:** [Phase 2.1 Implementation Plan](../architecture/phase-2.1-implementation-plan.md), [Public Read Path](../architecture/public-read-path.md), [ADR-0007](../adr/0007-public-read-path-via-adapter.md)
 
 ## Overview
@@ -76,6 +76,18 @@ CMS-managed redirects resolve via `middleware.ts` → `/api/redirects/lookup` �
 
 All 15 CMS block types now render (no placeholders remaining).
 
+## Phase 2.1e — Polish (Complete)
+
+| Layer | Deliverable |
+|-------|-------------|
+| `apps/web` | `unstable_cache` (300s) for globals/pages; loading/error UI; enhanced 404 |
+| `apps/web` | Static `robots.ts`; dynamic `sitemap.ts`; Twitter card metadata |
+| `packages/core` | `SitemapService`; SEO `noIndex` defaults fixed for published content |
+| `packages/contracts` | `SitemapEntryDto`, `RobotsPolicyDto` |
+| `packages/ui` | `CmsImage` srcset; mobile nav; skip link; focus states |
+
+See [Phase 2.1 Architecture Review](../architecture/phase-2.1-architecture-review.md).
+
 ## Read Path
 
 ```text
@@ -99,4 +111,4 @@ Payload documents are mapped inside `packages/adapters/payload/src/mappers/`. On
 
 ## Next Milestone
 
-**Phase 2.1e — Polish:** ISR/caching, 404 enhancements, performance pass.
+**Phase 2.2** — Customer accounts & inquiries (per ROADMAP).

@@ -7,3 +7,5 @@ export * from './catalog.dto';
 export * from './editorial.dto';
 export * from './editorial-blocks.dto';
 export * from './redirect.dto';
+export * from './sitemap.dto';
+export * from './inquiry.dto';

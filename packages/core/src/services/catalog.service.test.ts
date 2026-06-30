@@ -32,6 +32,8 @@ describe('CatalogService.enrichPageBlocks', () => {
       listCollections: async () => [],
       listCollectionsByIds: async () => [],
       findCategoryBySlug: async () => null,
+      listPublicGemstoneSlugs: async () => [],
+      listPublicCollectionSlugs: async () => [],
     };
 
     const service = createCatalogService({ catalog });
@@ -64,6 +66,8 @@ describe('CatalogService.enrichPageBlocks', () => {
       listCollections: async () => [],
       listCollectionsByIds,
       findCategoryBySlug: async () => null,
+      listPublicGemstoneSlugs: async () => [],
+      listPublicCollectionSlugs: async () => [],
     };
 
     const service = createCatalogService({ catalog });

@@ -18,6 +18,7 @@ import { BlogCategories } from '../collections/BlogCategories';
 import { Testimonials } from '../collections/Testimonials';
 import { TeamMembers } from '../collections/TeamMembers';
 import { Redirects } from '../collections/Redirects';
+import { Inquiries } from '../collections/Inquiries';
 
 import { SiteSettings } from '../globals/SiteSettings';
 import { Navigation } from '../globals/Navigation';
@@ -49,6 +50,7 @@ export const collections: CollectionConfig[] = [
   // Operations
   Suppliers,
   Redirects,
+  Inquiries,
   // System
   Media,
   Users,

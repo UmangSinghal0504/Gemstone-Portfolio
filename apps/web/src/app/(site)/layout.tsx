@@ -4,13 +4,18 @@ import type { ReactElement, ReactNode } from 'react';
 import { getServices } from '@gemstone/runtime';
 import { SiteFooter, SiteHeader } from '@gemstone/ui';
 
+import {
+  getCachedFooter,
+  getCachedNavigation,
+  getCachedSiteSettings,
+} from '../../lib/cached-services';
 import { getPublicSiteUrl, toNextMetadata } from '../../lib/site-metadata';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { site, seo } = getServices();
-  const settings = await site.getSiteSettings();
+  const { seo } = getServices();
+  const settings = await getCachedSiteSettings();
   const siteUrl = getPublicSiteUrl();
   return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
 }
@@ -21,17 +26,24 @@ export default async function SiteLayout({
 }: {
   children: ReactNode;
 }): Promise<ReactElement> {
-  const { site } = getServices();
   const [navigation, footer, settings] = await Promise.all([
-    site.getNavigation(),
-    site.getFooter(),
-    site.getSiteSettings(),
+    getCachedNavigation(),
+    getCachedFooter(),
+    getCachedSiteSettings(),
   ]);
 
   return (
     <div className="flex min-h-screen flex-col bg-ivory text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-gold focus:bg-ivory focus:px-4 focus:py-2 focus:text-sm focus:uppercase focus:tracking-luxe"
+      >
+        Skip to content
+      </a>
       <SiteHeader navigation={navigation} settings={settings} />
-      <div className="flex-1">{children}</div>
+      <main id="main-content" className="flex-1">
+        {children}
+      </main>
       <SiteFooter footer={footer} settings={settings} />
     </div>
   );

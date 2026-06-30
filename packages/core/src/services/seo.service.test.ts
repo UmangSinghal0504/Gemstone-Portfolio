@@ -24,6 +24,7 @@ describe('SeoService editorial metadata', () => {
     expect(listMeta.title).toBe('Journal');
     expect(listMeta.canonicalUrl).toBe('http://localhost:3000/journal');
     expect(listMeta.description).toBe('Stories from our atelier.');
+    expect(listMeta.noIndex).toBe(false);
 
     const postMeta = seo.buildCatalogMetadata(
       {

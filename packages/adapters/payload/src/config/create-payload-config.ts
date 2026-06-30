@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import { config as loadEnv } from 'dotenv';
@@ -11,10 +12,11 @@ import { config as loadEnv } from 'dotenv';
  */
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootEnv = path.resolve(dirname, '../../../../.env');
+const nodeRequire = createRequire(import.meta.url);
+const rootEnv = path.resolve(dirname, '../../../../../.env');
 
 if (existsSync(rootEnv)) {
-  loadEnv({ path: rootEnv, override: false });
+  loadEnv({ path: rootEnv, override: true });
 }
 
 const s3Configured = Boolean(
@@ -22,26 +24,21 @@ const s3Configured = Boolean(
 );
 
 export async function createPayloadConfig() {
-  const [
-    { buildConfig },
-    { postgresAdapter },
-    { lexicalEditor },
-    { s3Storage },
-    { collections, globals },
-    sharp,
-  ] = await Promise.all([
-    import('payload'),
-    import('@payloadcms/db-postgres'),
-    import('@payloadcms/richtext-lexical'),
-    import('@payloadcms/storage-s3'),
-    import('@gemstone/cms/schema'),
-    import('sharp'),
-  ]);
+  const [{ buildConfig }, { postgresAdapter }, { lexicalEditor }, { s3Storage }, { collections, globals }] =
+    await Promise.all([
+      import('payload'),
+      import('@payloadcms/db-postgres'),
+      import('@payloadcms/richtext-lexical'),
+      import('@payloadcms/storage-s3'),
+      import('@gemstone/cms/schema'),
+    ]);
+
+  const sharp = nodeRequire('sharp') as { default?: typeof import('sharp') } & typeof import('sharp');
 
   return buildConfig({
     admin: {
       user: 'users',
-      importMap: { baseDir: path.resolve(dirname, '../../../../apps/cms/src') },
+      importMap: { baseDir: path.resolve(dirname, '../../../../../apps/cms/src') },
       meta: { titleSuffix: ' · Gemstone CMS' },
     },
     collections,
@@ -51,9 +48,9 @@ export async function createPayloadConfig() {
     db: postgresAdapter({
       pool: { connectionString: process.env.DATABASE_URL },
     }),
-    sharp: sharp.default,
+    sharp: sharp.default ?? sharp,
     typescript: {
-      outputFile: path.resolve(dirname, '../../../../apps/cms/src/payload-types.ts'),
+      outputFile: path.resolve(dirname, '../../../../../apps/cms/src/payload-types.ts'),
     },
     plugins: s3Configured
       ? [

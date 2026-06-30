@@ -144,4 +144,38 @@ describe('catalog mappers', () => {
     expect(card?.priceOnRequest).toBe(false);
     assertNoPayloadInternals(card);
   });
+
+  it('maps GemstoneDto gallery media fields from CMS media group', () => {
+    const dto = mapGemstone({
+      id: 12,
+      name: 'Ruby',
+      slug: 'ruby',
+      media: {
+        featuredImage: {
+          id: 1,
+          alt: 'Ruby featured',
+          filename: 'ruby.jpg',
+          mimeType: 'image/jpeg',
+        },
+        gallery: [
+          { id: 2, alt: 'Ruby side', filename: 'ruby-side.jpg', mimeType: 'image/jpeg' },
+          { id: 3, alt: 'Ruby macro', filename: 'ruby-macro.jpg', mimeType: 'image/jpeg' },
+        ],
+        video360: {
+          id: 4,
+          alt: 'Ruby 360',
+          filename: 'ruby-360.mp4',
+          mimeType: 'video/mp4',
+        },
+        youtubeVideo: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      },
+      pricing: { priceOnRequest: true },
+    });
+
+    expect(dto?.galleryImages).toHaveLength(2);
+    expect(dto?.galleryImages?.[0]?.id).toBe('2');
+    expect(dto?.video360?.kind).toBe('video');
+    expect(dto?.youtubeVideoUrl).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    assertNoPayloadInternals(dto);
+  });
 });

@@ -40,6 +40,12 @@ export const gemstoneDtoSchema = gemstoneCardDtoSchema.extend({
   descriptionHtml: z.string().optional(),
   seo: seoMetadataDtoSchema.optional(),
   relatedGemstones: z.array(gemstoneCardDtoSchema).optional(),
+  /** Additional gallery images (featured image is separate and always first in the UI). */
+  galleryImages: z.array(mediaAssetDtoSchema).optional(),
+  /** 360° spin video upload from CMS media group. */
+  video360: mediaAssetDtoSchema.optional(),
+  /** Optional YouTube watch or embed URL. */
+  youtubeVideoUrl: z.string().optional(),
 });
 
 export type CategoryDto = z.infer<typeof categoryDtoSchema>;

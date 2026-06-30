@@ -8,10 +8,27 @@ import {
   mapGemstoneCardOnly,
 } from '../mappers/catalog.mapper';
 import type { ContentTransport } from '../transport/content-transport.port';
-import { publicGemstoneWhere, publishedWhere } from './query.helpers';
+import { docSeoNoIndex, publicGemstoneWhere, publishedWhere } from './query.helpers';
 
 function parseNumericIds(ids: string[]): number[] {
   return ids.map(Number).filter((n) => Number.isFinite(n));
+}
+
+/** Relationship value for Payload `equals` filters (ID or populated doc). */
+function relationEqualsValue(raw: unknown): string | number | undefined {
+  if (raw == null) return undefined;
+  if (typeof raw === 'number') return raw;
+  if (typeof raw === 'string') return raw;
+  if (typeof raw === 'object' && 'id' in raw) {
+    const id = (raw as { id: unknown }).id;
+    if (typeof id === 'number' || typeof id === 'string') return id;
+  }
+  return undefined;
+}
+
+function categoryIdEquals(categoryId: string): string | number {
+  const numeric = Number(categoryId);
+  return Number.isFinite(numeric) ? numeric : categoryId;
 }
 
 export function createPayloadCatalogRepository(
@@ -36,14 +53,15 @@ export function createPayloadCatalogRepository(
       const limit = options?.limit ?? 24;
       const categorySlug = options?.categorySlug;
 
-      const where = categorySlug
-        ? publicGemstoneWhere({
-            category: { slug: { equals: categorySlug } },
-          })
-        : publicGemstoneWhere();
+      let categoryFilter: Record<string, unknown> | undefined;
+      if (categorySlug) {
+        const category = await this.findCategoryBySlug(categorySlug);
+        if (!category) return [];
+        categoryFilter = { category: { equals: categoryIdEquals(category.id) } };
+      }
 
       const docs = await transport.findMany('gemstones', {
-        where,
+        where: publicGemstoneWhere(categoryFilter),
         depth: 2,
         limit,
         sort: '-displayPriority',
@@ -91,22 +109,14 @@ export function createPayloadCatalogRepository(
       });
       if (!source) return [];
 
-      const category = source.category;
-      const categorySlug =
-        category && typeof category === 'object'
-          ? (category as { slug?: string }).slug
-          : undefined;
-      if (!categorySlug) return [];
+      const categoryId = relationEqualsValue(source.category);
+      if (categoryId == null) return [];
 
       const docs = await transport.findMany('gemstones', {
-        where: {
-          and: [
-            { _status: { equals: 'published' } },
-            { visibility: { equals: 'public' } },
-            { category: { slug: { equals: categorySlug } } },
-            { slug: { not_equals: gemstoneSlug } },
-          ],
-        },
+        where: publicGemstoneWhere({
+          category: { equals: categoryId },
+          slug: { not_equals: gemstoneSlug },
+        }),
         depth: 2,
         limit,
         sort: '-displayPriority',
@@ -169,6 +179,38 @@ export function createPayloadCatalogRepository(
         depth: 0,
       });
       return doc ? mapCategory(doc) : null;
+    },
+
+    async listPublicGemstoneSlugs() {
+      const docs = await transport.findMany('gemstones', {
+        where: publicGemstoneWhere(),
+        depth: 0,
+        limit: 1000,
+        sort: 'slug',
+      });
+      return docs
+        .map((doc) => {
+          if (docSeoNoIndex(doc)) return null;
+          const slug = String(doc.slug ?? '').trim();
+          return slug ? { slug } : null;
+        })
+        .filter((entry): entry is { slug: string } => entry !== null);
+    },
+
+    async listPublicCollectionSlugs() {
+      const docs = await transport.findMany('collections', {
+        where: publishedWhere(),
+        depth: 0,
+        limit: 500,
+        sort: 'slug',
+      });
+      return docs
+        .map((doc) => {
+          if (docSeoNoIndex(doc)) return null;
+          const slug = String(doc.slug ?? '').trim();
+          return slug ? { slug } : null;
+        })
+        .filter((entry): entry is { slug: string } => entry !== null);
     },
   };
 }

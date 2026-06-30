@@ -40,7 +40,7 @@ export function mapSiteDefaultSeo(raw: unknown, businessName: string): SeoMetada
     metaTitle: businessName + (seo.metaTitleSuffix ?? ''),
     metaDescription: seo.metaDescription ?? undefined,
     ogImageUrl: ogFromMedia ?? undefined,
-    noIndex: true,
+    noIndex: seo.noIndex ?? undefined,
   };
 
   return seoMetadataDtoSchema.parse(dto);

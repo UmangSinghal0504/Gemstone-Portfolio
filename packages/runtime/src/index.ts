@@ -5,4 +5,4 @@
  * package (and @gemstone/core / @gemstone/contracts), never on adapters or the
  * CMS directly.
  */
-export { getServices, type Services } from './container';
+export { getServices, ensureContentRepos, type Services } from './container';

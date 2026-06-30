@@ -4,7 +4,7 @@
 >
 > **Documentation responsibilities:** this file owns **live status** (current phase, progress, active tasks, known issues, next milestone). [`README.md`](./README.md) only _mirrors_ a snapshot of it. [`ROADMAP.md`](./ROADMAP.md) owns **long-term planning** and future phases. If any status conflict arises, **this file wins.**
 >
-> **Last updated:** 2026-06-26
+> **Last updated:** 2026-06-27
 
 ---
 
@@ -12,13 +12,12 @@
 
 | Field                                 | Value                                                                     |
 | ------------------------------------- | ------------------------------------------------------------------------- |
-| **Current version**                   | `0.4.2-phase2.1c` (Phase 2.1d editorial wired locally)                     |
-| **Current phase**                     | Phase 2.1 — Public Website Integration ⚙️ _2.1d complete; awaiting 2.1e approval_ |
-| **Overall progress**                  | `~52%` (Phase 2.1a–d: read path + catalog + journal + redirects)            |
-| **Current sprint**                    | Phase 2.1 — Public read path                                              |
-| **Current milestone**                 | Phase 2.1d complete → Owner approval for 2.1e                             |
-| **Current objective**                 | Approve Phase 2.1d; begin polish (2.1e)                                     |
-| **Next phase milestone**              | Phase 2.1e — ISR, 404 polish, performance                                 |
+| **Current version**                   | `0.4.3-phase2.1d` (Phase 2.1e polish wired locally)                          |
+| **Current phase**                     | Phase 2.1 — Public Website Integration ✅ _complete; awaiting Phase 2.2 approval_ |
+| **Overall progress**                  | `~55%` (Phase 2.1a–e: full public read path)                               |
+| **Current milestone**                 | Phase 2.1 complete → Owner approval for Phase 2.2                            |
+| **Current objective**                 | Approve Phase 2.1; begin Phase 2.2 (customer accounts)                       |
+| **Next phase milestone**              | Phase 2.2 — Customer Accounts & Inquiries/CRM                              |
 | **Deployment path (development)**     | Path A — Free Tier (Neon Postgres + Vercel + R2)                          |
 
 ---

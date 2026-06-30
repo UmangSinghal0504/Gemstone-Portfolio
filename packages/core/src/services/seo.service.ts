@@ -43,7 +43,7 @@ export function createSeoService() {
         siteUrl,
         canonicalUrl: siteUrl,
         ogImageUrl: seo?.ogImageUrl,
-        noIndex: seo?.noIndex ?? true,
+        noIndex: seo?.noIndex ?? false,
       };
     },
 
@@ -90,7 +90,7 @@ export function createSeoService() {
         siteUrl,
         canonicalUrl,
         ogImageUrl: merged.ogImageUrl ?? entity.ogImageUrl ?? settings?.defaultSeo?.ogImageUrl,
-        noIndex: merged.noIndex ?? settings?.defaultSeo?.noIndex ?? true,
+        noIndex: entity.seo?.noIndex ?? false,
       };
     },
 

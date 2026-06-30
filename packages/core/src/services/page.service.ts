@@ -40,12 +40,22 @@ function enrichContactInfoBlocks(
   settings: SiteSettingsDto | null,
 ): PageBlockDto[] {
   const mapEmbedUrl = settings?.maps?.googleMapsEmbedUrl;
+  const contact = settings?.contact;
 
   return blocks.map((block) => {
-    if (block.type !== 'contactInfo' || !block.data.showMap || !mapEmbedUrl) {
+    if (block.type !== 'contactInfo') {
       return block;
     }
-    return { ...block, data: { ...block.data, mapEmbedUrl } };
+
+    const data: Record<string, unknown> = { ...block.data };
+    if (contact) {
+      data.contact = contact;
+    }
+    if (block.data.showMap && mapEmbedUrl) {
+      data.mapEmbedUrl = mapEmbedUrl;
+    }
+
+    return { ...block, data };
   });
 }
 

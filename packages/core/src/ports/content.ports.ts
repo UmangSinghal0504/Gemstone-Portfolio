@@ -4,9 +4,11 @@ import type {
   CategoryDto,
   CollectionDetailDto,
   CollectionDto,
+  CreateInquiryInput,
   FooterDto,
   GemstoneCardDto,
   GemstoneDto,
+  InquiryDto,
   NavigationDto,
   PageDto,
   RedirectDto,
@@ -15,10 +17,13 @@ import type {
   TestimonialDto,
 } from '@gemstone/contracts';
 
+import type { InquiryStatus } from '../domain/inquiry';
+
 /** Published CMS page by slug. */
 export interface PageRepositoryPort {
   findPublishedBySlug(slug: string): Promise<PageDto | null>;
   findPublishedHome(): Promise<PageDto | null>;
+  listPublishedSlugs(): Promise<Array<{ slug: string; updatedAt?: string }>>;
 }
 
 /** Reusable section blocks (Phase 2.1b expands resolution). */
@@ -38,6 +43,8 @@ export interface CatalogRepositoryPort {
   listCollections(options?: { limit?: number }): Promise<CollectionDto[]>;
   listCollectionsByIds(ids: string[]): Promise<CollectionDto[]>;
   findCategoryBySlug(slug: string): Promise<CategoryDto | null>;
+  listPublicGemstoneSlugs(): Promise<Array<{ slug: string }>>;
+  listPublicCollectionSlugs(): Promise<Array<{ slug: string }>>;
 }
 
 export interface EditorialRepositoryPort {
@@ -46,6 +53,7 @@ export interface EditorialRepositoryPort {
   listFeaturedTestimonials(options?: { limit?: number }): Promise<TestimonialDto[]>;
   listTestimonialsByIds(ids: string[]): Promise<TestimonialDto[]>;
   listTeamMembersByIds(ids: string[]): Promise<TeamMemberDto[]>;
+  listPublishedBlogSlugs(): Promise<Array<{ slug: string; publishedAt?: string }>>;
 }
 
 export interface GlobalConfigRepositoryPort {
@@ -57,6 +65,16 @@ export interface GlobalConfigRepositoryPort {
 export interface RedirectRepositoryPort {
   findByFromPath(path: string): Promise<RedirectDto | null>;
 }
+
+/** Persisted customer inquiry write path (Phase 3.1A — create only). */
+export interface InquiryRepositoryPort {
+  create(input: CreateInquiryRepositoryInput): Promise<InquiryDto>;
+}
+
+export type CreateInquiryRepositoryInput = CreateInquiryInput & {
+  referenceNumber: string;
+  status: InquiryStatus;
+};
 
 /** Placeholder — Postgres FTS, Meilisearch, Elasticsearch, AI search (Phase 5+). */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type

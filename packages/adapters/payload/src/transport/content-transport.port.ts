@@ -16,8 +16,17 @@ export interface FindManyOptions extends FindOneOptions {
   sort?: string;
 }
 
+export interface CreateOptions {
+  overrideAccess?: boolean;
+}
+
 export interface ContentTransport {
   findGlobal(slug: string, depth?: number): Promise<Record<string, unknown> | null>;
   findOne(collection: string, options: FindOneOptions): Promise<Record<string, unknown> | null>;
   findMany(collection: string, options: FindManyOptions): Promise<Record<string, unknown>[]>;
+  create(
+    collection: string,
+    data: Record<string, unknown>,
+    options?: CreateOptions,
+  ): Promise<Record<string, unknown>>;
 }

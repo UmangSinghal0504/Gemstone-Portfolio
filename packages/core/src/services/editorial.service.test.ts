@@ -20,6 +20,7 @@ describe('EditorialService.enrichPageBlocks', () => {
       listFeaturedTestimonials,
       listTestimonialsByIds: async () => [],
       listTeamMembersByIds: async () => [],
+      listPublishedBlogSlugs: async () => [],
     };
 
     const service = createEditorialService({ editorial });

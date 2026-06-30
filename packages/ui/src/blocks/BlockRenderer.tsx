@@ -19,6 +19,30 @@ function asString(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
+function formatContactAddressLines(contact: unknown): string[] {
+  if (!contact || typeof contact !== 'object') return [];
+
+  const record = contact as Record<string, unknown>;
+  const lines: string[] = [];
+
+  const addressLine1 = asString(record.addressLine1);
+  const addressLine2 = asString(record.addressLine2);
+  const city = asString(record.city);
+  const state = asString(record.state);
+  const postalCode = asString(record.postalCode);
+  const country = asString(record.country);
+
+  if (addressLine1) lines.push(addressLine1);
+  if (addressLine2) lines.push(addressLine2);
+
+  const cityState = [city, state].filter(Boolean).join(', ');
+  const cityStatePostal = [cityState, postalCode].filter(Boolean).join(cityState ? ' ' : '');
+  if (cityStatePostal) lines.push(cityStatePostal);
+  if (country) lines.push(country);
+
+  return lines;
+}
+
 function asMedia(value: unknown): MediaAssetDto | undefined {
   if (!value || typeof value !== 'object' || !('id' in value)) return undefined;
   return value as MediaAssetDto;
@@ -222,11 +246,21 @@ function EmbedVideoBlock({ data }: { data: Record<string, unknown> }): ReactElem
 
 function ContactInfoBlock({ data }: { data: Record<string, unknown> }): ReactElement {
   const mapEmbedUrl = asString(data.mapEmbedUrl);
+  const addressLines = formatContactAddressLines(data.contact);
 
   return (
     <section className="px-6 py-12 text-center">
       {data.heading ? <h2 className="font-serif text-2xl font-light">{String(data.heading)}</h2> : null}
       {data.body ? <p className="mx-auto mt-4 max-w-prose text-muted">{String(data.body)}</p> : null}
+      {addressLines.length > 0 ? (
+        <address className="mx-auto mt-6 max-w-prose not-italic text-sm leading-relaxed text-ink">
+          {addressLines.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </address>
+      ) : null}
       {data.showMap && mapEmbedUrl ? (
         <div className="mx-auto mt-10 max-w-4xl overflow-hidden border border-line">
           <iframe

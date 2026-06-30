@@ -18,6 +18,8 @@ export { PageRenderer } from './blocks/PageRenderer';
 export type { PageRendererProps } from './blocks/PageRenderer';
 export { GemstoneCard, GemstoneDetail } from './catalog/GemstoneCard';
 export type { GemstoneCardProps, GemstoneDetailProps } from './catalog/GemstoneCard';
+export { GemstoneMediaGallery } from './catalog/GemstoneMediaGallery';
+export type { GemstoneMediaGalleryProps } from './catalog/GemstoneMediaGallery';
 export { GemstoneGrid } from './catalog/GemstoneGrid';
 export type { GemstoneGridProps } from './catalog/GemstoneGrid';
 export { CollectionCard } from './catalog/CollectionCard';

@@ -40,5 +40,15 @@ export function createPayloadLocalApiTransport(): ContentTransport {
       });
       return result.docs as Record<string, unknown>[];
     },
+
+    async create(collection, data, options) {
+      const payload = await getPayloadClient();
+      const result = await payload.create({
+        collection: collection as CollectionSlug,
+        data: data as never,
+        overrideAccess: options?.overrideAccess,
+      });
+      return result as Record<string, unknown>;
+    },
   };
 }

@@ -20,6 +20,7 @@ describe('PageService', () => {
         ],
       }),
       findPublishedHome: async () => null,
+      listPublishedSlugs: async () => [],
     };
 
     const sections: SectionRepositoryPort = {
@@ -62,6 +63,64 @@ describe('PageService', () => {
     expect(page?.layout).toHaveLength(2);
     expect(page?.layout[0]).toMatchObject({ type: 'callToAction', id: 'cta-1' });
     expect(page?.layout[1]).toMatchObject({ type: 'divider', id: 'div-1' });
+  });
+
+  it('enriches contactInfo blocks with Site Settings contact address', async () => {
+    const pages: PageRepositoryPort = {
+      findPublishedBySlug: async () => ({
+        id: '2',
+        title: 'Contact',
+        slug: 'contact',
+        layout: [{ type: 'contactInfo', id: 'contact-1', data: { heading: 'Visit us', showMap: false } }],
+      }),
+      findPublishedHome: async () => null,
+      listPublishedSlugs: async () => [],
+    };
+
+    const sections: SectionRepositoryPort = {
+      findPublishedById: async () => null,
+    };
+
+    const catalog = {
+      enrichPageBlocks: async (blocks: PageDto['layout']) => blocks,
+      getGemstoneBySlug: async () => null,
+      listGemstones: async () => [],
+      getCollectionBySlug: async () => null,
+      getCollectionDetailBySlug: async () => null,
+      listCollections: async () => [],
+      getCategoryBySlug: async () => null,
+    } satisfies CatalogService;
+
+    const editorial = {
+      enrichPageBlocks: async (blocks: PageDto['layout']) => blocks,
+      listBlogPosts: async () => [],
+      getBlogPostBySlug: async () => null,
+    } satisfies EditorialService;
+
+    const globalConfig: GlobalConfigRepositoryPort = {
+      getSiteSettings: async () => ({
+        businessName: 'Gemstone Heritage',
+        contact: {
+          addressLine1: '4512 KGB KA RASTA',
+          city: 'Jaipur',
+          state: 'Rajasthan',
+          postalCode: '302003',
+          country: 'India',
+        },
+      }),
+      getNavigation: async () => null,
+      getFooter: async () => null,
+    };
+
+    const service = createPageService({ pages, sections, catalog, editorial, globalConfig });
+    const page = await service.getPublishedBySlug('contact');
+
+    expect(page?.layout[0]?.data.contact).toMatchObject({
+      city: 'Jaipur',
+      state: 'Rajasthan',
+      postalCode: '302003',
+      country: 'India',
+    });
   });
 });
 

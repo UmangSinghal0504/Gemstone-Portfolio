@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
-import sharp from 'sharp';
+import { createRequire } from 'node:module';
+
 import type { CollectionBeforeChangeHook } from 'payload';
+
+const require = createRequire(import.meta.url);
 
 /**
  * Enrich uploaded media with portable metadata:
@@ -28,6 +31,7 @@ export const mediaMetadataBeforeChange: CollectionBeforeChangeHook = async ({ re
       : 'document';
 
   if (data.kind === 'image') {
+    const sharp = require('sharp') as typeof import('sharp');
     try {
       const meta = await sharp(file.data).metadata();
       if (meta.width) data.imageWidth = meta.width;

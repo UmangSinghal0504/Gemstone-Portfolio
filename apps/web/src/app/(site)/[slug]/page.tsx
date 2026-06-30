@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactElement } from 'react';
 
-import { getServices } from '@gemstone/runtime';
 import { PageRenderer } from '@gemstone/ui';
 
+import { getCachedPageBySlug } from '../../../lib/cached-services';
 import { isReservedSiteSegment } from '../../../lib/reserved-segments';
 import { buildPageMetadataForSlug } from '../../../lib/site-metadata';
 
@@ -28,8 +28,7 @@ export default async function CmsPage({ params }: PageProps): Promise<ReactEleme
 
   if (isReservedSiteSegment(slug)) notFound();
 
-  const { pages } = getServices();
-  const page = await pages.getPublishedBySlug(slug);
+  const page = await getCachedPageBySlug(slug);
 
   if (!page) notFound();
 

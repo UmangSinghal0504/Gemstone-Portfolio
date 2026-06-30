@@ -37,6 +37,8 @@ export function mapSiteSettings(raw: Record<string, unknown>): SiteSettingsDto |
           addressLine1: (contact.addressLine1 as string | undefined) ?? undefined,
           addressLine2: (contact.addressLine2 as string | undefined) ?? undefined,
           city: (contact.city as string | undefined) ?? undefined,
+          state: (contact.state as string | undefined) ?? undefined,
+          postalCode: (contact.postalCode as string | undefined) ?? undefined,
           country: (contact.country as string | undefined) ?? undefined,
           businessHours: (contact.businessHours as string | undefined) ?? undefined,
         }
