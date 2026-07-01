@@ -29,16 +29,20 @@ export default async function GemstonesPage({ searchParams }: PageProps): Promis
   const heading = categoryDto?.name ?? 'Gemstones';
 
   return (
-    <Container className="py-12">
-      <header className="mb-10 text-center">
-        <h1 className="font-serif text-4xl font-light text-ink">{heading}</h1>
-        <p className="mt-4 text-muted">
+    <Container className="py-16 lg:py-20">
+      <header className="mx-auto mb-14 max-w-2xl text-center">
+        <p className="text-xs uppercase tracking-luxe text-gold">The Collection</p>
+        <h1 className="mt-4 font-serif text-4xl font-light text-ink sm:text-5xl">{heading}</h1>
+        <p className="mt-5 text-muted">
           {category
             ? 'Gemstones in this category'
             : 'A curated selection of exceptional stones'}
         </p>
         {category ? (
-          <a href="/gemstones" className="mt-4 inline-block text-xs uppercase tracking-luxe text-gold">
+          <a
+            href="/gemstones"
+            className="mt-5 inline-block text-xs uppercase tracking-luxe text-gold transition-colors hover:text-ink"
+          >
             View all gemstones
           </a>
         ) : null}

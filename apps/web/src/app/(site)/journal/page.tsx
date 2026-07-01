@@ -18,10 +18,11 @@ export default async function JournalPage(): Promise<ReactElement> {
   const posts = await editorial.listBlogPosts({ limit: 24 });
 
   return (
-    <Container className="py-12">
-      <header className="mb-10 text-center">
-        <h1 className="font-serif text-4xl font-light text-ink">Journal</h1>
-        <p className="mt-4 text-muted">Stories, insights, and heritage from our atelier</p>
+    <Container className="py-16 lg:py-20">
+      <header className="mx-auto mb-14 max-w-2xl text-center">
+        <p className="text-xs uppercase tracking-luxe text-gold">Editorial</p>
+        <h1 className="mt-4 font-serif text-4xl font-light text-ink sm:text-5xl">Journal</h1>
+        <p className="mt-5 text-muted">Stories, insights, and heritage from our atelier</p>
       </header>
       <BlogPostGrid posts={posts} />
     </Container>

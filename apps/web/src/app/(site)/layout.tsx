@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import type { ReactElement, ReactNode } from 'react';
 
 import { getServices } from '@gemstone/runtime';
-import { SiteFooter, SiteHeader } from '@gemstone/ui';
+import { SiteFooter } from '@gemstone/ui';
 
+import { SiteHeaderClient } from '../../components/SiteHeaderClient';
 import {
   getCachedFooter,
   getCachedNavigation,
@@ -40,7 +41,7 @@ export default async function SiteLayout({
       >
         Skip to content
       </a>
-      <SiteHeader navigation={navigation} settings={settings} />
+      <SiteHeaderClient navigation={navigation} settings={settings} />
       <main id="main-content" className="flex-1">
         {children}
       </main>

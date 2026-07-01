@@ -28,12 +28,41 @@ const preset = {
       },
       borderRadius: {
         DEFAULT: 'var(--radius)',
+        sm: 'var(--radius-sm)',
+        lg: 'var(--radius-lg)',
+      },
+      boxShadow: {
+        sm: 'var(--shadow-sm)',
+        DEFAULT: 'var(--shadow-md)',
+        md: 'var(--shadow-md)',
+        lg: 'var(--shadow-lg)',
       },
       letterSpacing: {
         luxe: '0.2em',
+        wide: '0.08em',
       },
       maxWidth: {
         prose: '68ch',
+      },
+      fontSize: {
+        display: ['clamp(2.75rem, 5vw, 4.5rem)', { lineHeight: '1.05', letterSpacing: '-0.01em' }] as [
+          string,
+          { lineHeight: string; letterSpacing: string },
+        ],
+      },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translateY(14px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 0.6s ease-out both',
+        'fade-up': 'fade-up 0.7s ease-out both',
       },
     },
   },

@@ -30,7 +30,7 @@ export function CollectionGrid({
       {heading ? (
         <h2 className="mb-10 text-center font-serif text-2xl font-light text-ink">{heading}</h2>
       ) : null}
-      <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
         {collections.map((collection) => (
           <CollectionCard key={collection.id} collection={collection} />
         ))}

@@ -21,23 +21,28 @@ export function CollectionCard({
 
   return (
     <article className={cn('group', className)}>
-      <a href={href} className="block">
-        <div className="aspect-[4/3] overflow-hidden bg-ink/5">
+      <a
+        href={href}
+        className="block rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-ivory"
+      >
+        <div className="relative aspect-[4/3] overflow-hidden rounded bg-cream shadow-sm transition-shadow duration-500 group-hover:shadow-lg">
           {collection.coverImage ? (
             <CmsImage
               asset={collection.coverImage}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-full items-center justify-center bg-ink/10 text-sm uppercase tracking-luxe text-muted">
+            <div className="flex h-full items-center justify-center bg-cream text-sm uppercase tracking-luxe text-muted">
               Collection
             </div>
           )}
         </div>
-        <div className="mt-4 space-y-1">
-          <h3 className="font-serif text-xl font-light text-ink">{collection.name}</h3>
+        <div className="mt-5 space-y-1.5">
+          <h3 className="font-serif text-xl font-light text-ink transition-colors group-hover:text-gold">
+            {collection.name}
+          </h3>
           {collection.subtitle ? (
-            <p className="line-clamp-2 text-sm text-muted">{collection.subtitle}</p>
+            <p className="line-clamp-2 text-sm leading-relaxed text-muted">{collection.subtitle}</p>
           ) : null}
         </div>
       </a>

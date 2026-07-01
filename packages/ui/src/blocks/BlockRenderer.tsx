@@ -13,6 +13,7 @@ import { TeamGridBlock, TestimonialsBlock } from './EditorialBlocks';
 import { CollectionGrid } from '../catalog/CollectionGrid';
 import { GemstoneGrid } from '../catalog/GemstoneGrid';
 import { CmsImage } from '../media/CmsImage';
+import { ButtonLink } from '../primitives/Button';
 import { cn } from '../utils/cn';
 
 function asString(value: unknown): string | undefined {
@@ -58,28 +59,46 @@ function HeroBannerBlock({ data }: { data: Record<string, unknown> }): ReactElem
     : [];
 
   return (
-    <section className="relative min-h-[50vh] overflow-hidden bg-ink text-ivory">
+    <section className="relative flex min-h-[68vh] items-stretch overflow-hidden bg-ink text-ivory">
       {background ? (
         <CmsImage asset={background} className="absolute inset-0 h-full w-full object-cover" priority />
       ) : null}
-      {data.overlay !== false ? <div className="absolute inset-0 bg-ink/50" aria-hidden /> : null}
-      <div className={cn('relative z-10 mx-auto flex max-w-4xl flex-col px-6 py-24', alignClass)}>
-        <h1 className="font-serif text-4xl font-light sm:text-5xl">{String(data.heading ?? '')}</h1>
+      {data.overlay !== false ? (
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/45 to-ink/20"
+          aria-hidden
+        />
+      ) : null}
+      <div
+        className={cn(
+          'relative z-10 mx-auto flex w-full max-w-4xl flex-col justify-center px-4 py-28 sm:px-6 lg:py-36 motion-safe:animate-fade-up',
+          alignClass,
+        )}
+      >
+        <h1 className="font-serif text-4xl font-light leading-[1.05] sm:text-5xl lg:text-6xl">
+          {String(data.heading ?? '')}
+        </h1>
         {data.subheading ? (
-          <p className="mt-6 max-w-2xl text-lg text-ivory/85">{String(data.subheading)}</p>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory/85">
+            {String(data.subheading)}
+          </p>
         ) : null}
         {ctas.length > 0 ? (
           <div className="mt-10 flex flex-wrap gap-4">
             {ctas.map((cta, index) => {
-              const style = asString(cta.style) ?? 'primary';
-              const className =
-                style === 'secondary'
-                  ? 'border border-ivory/60 px-6 py-3 text-xs uppercase tracking-luxe text-ivory hover:bg-ivory/10'
-                  : 'border border-gold bg-gold/10 px-6 py-3 text-xs uppercase tracking-luxe text-ivory hover:bg-gold/20';
+              const isSecondary = asString(cta.style) === 'secondary';
               return (
-                <a key={index} href={String(cta.url ?? '#')} className={className}>
+                <ButtonLink
+                  key={index}
+                  href={String(cta.url ?? '#')}
+                  variant={isSecondary ? 'ghost' : 'secondary'}
+                  size="lg"
+                  className={
+                    isSecondary ? 'border-ivory/60 text-ivory hover:bg-ivory/10' : undefined
+                  }
+                >
                   {String(cta.label ?? '')}
-                </a>
+                </ButtonLink>
               );
             })}
           </div>
@@ -95,9 +114,9 @@ function RichTextBlock({ data }: { data: Record<string, unknown> }): ReactElemen
     width === 'narrow' ? 'max-w-prose' : width === 'wide' ? 'max-w-5xl' : 'max-w-3xl';
 
   return (
-    <section className="px-6 py-12">
+    <section className="px-4 py-16 sm:px-6 lg:py-20">
       <div
-        className={cn('mx-auto leading-relaxed text-ink/90', widthClass)}
+        className={cn('rich-text mx-auto', widthClass)}
         dangerouslySetInnerHTML={{ __html: String(data.contentHtml ?? '') }}
       />
     </section>
@@ -106,17 +125,23 @@ function RichTextBlock({ data }: { data: Record<string, unknown> }): ReactElemen
 
 function CallToActionBlock({ data }: { data: Record<string, unknown> }): ReactElement {
   return (
-    <section className="border-y border-line bg-ivory px-6 py-16 text-center">
+    <section className="border-y border-line bg-cream px-4 py-20 text-center sm:px-6 lg:py-24">
       <div className="mx-auto max-w-2xl">
-        <h2 className="font-serif text-3xl font-light text-ink">{String(data.heading ?? '')}</h2>
-        {data.body ? <p className="mt-4 text-muted">{String(data.body)}</p> : null}
+        <h2 className="font-serif text-3xl font-light text-ink sm:text-4xl">
+          {String(data.heading ?? '')}
+        </h2>
+        {data.body ? (
+          <p className="mx-auto mt-4 max-w-xl leading-relaxed text-muted">{String(data.body)}</p>
+        ) : null}
         {data.buttonLabel && data.buttonURL ? (
-          <a
+          <ButtonLink
             href={String(data.buttonURL)}
-            className="mt-8 inline-block border border-gold px-6 py-3 text-xs uppercase tracking-luxe text-ink hover:bg-gold/10"
+            variant="primary"
+            size="lg"
+            className="mt-10"
           >
             {String(data.buttonLabel)}
-          </a>
+          </ButtonLink>
         ) : null}
       </div>
     </section>

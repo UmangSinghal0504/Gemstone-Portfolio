@@ -14,5 +14,7 @@ export function Container({
   className,
   as: Tag = 'div',
 }: ContainerProps): ReactElement {
-  return <Tag className={cn('mx-auto w-full max-w-7xl px-6', className)}>{children}</Tag>;
+  return (
+    <Tag className={cn('mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8', className)}>{children}</Tag>
+  );
 }

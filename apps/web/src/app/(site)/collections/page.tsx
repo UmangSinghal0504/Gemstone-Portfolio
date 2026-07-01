@@ -18,10 +18,11 @@ export default async function CollectionsPage(): Promise<ReactElement> {
   const collections = await catalog.listCollections({ limit: 48 });
 
   return (
-    <Container className="py-12">
-      <header className="mb-10 text-center">
-        <h1 className="font-serif text-4xl font-light text-ink">Collections</h1>
-        <p className="mt-4 text-muted">Curated sets of exceptional gemstones</p>
+    <Container className="py-16 lg:py-20">
+      <header className="mx-auto mb-14 max-w-2xl text-center">
+        <p className="text-xs uppercase tracking-luxe text-gold">Our House</p>
+        <h1 className="mt-4 font-serif text-4xl font-light text-ink sm:text-5xl">Collections</h1>
+        <p className="mt-5 text-muted">Curated sets of exceptional gemstones</p>
       </header>
       <CollectionGrid collections={collections} />
     </Container>

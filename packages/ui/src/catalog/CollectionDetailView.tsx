@@ -17,7 +17,7 @@ export function CollectionDetailView({
   className,
 }: CollectionDetailViewProps): ReactElement {
   return (
-    <div className={cn('px-6 py-12', className)}>
+    <div className={cn('px-4 py-16 sm:px-6 lg:py-20', className)}>
       <header className="mx-auto max-w-4xl text-center">
         {collection.coverImage ? (
           <div className="mx-auto mb-10 aspect-[21/9] max-w-5xl overflow-hidden bg-ink/5">

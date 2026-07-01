@@ -13,16 +13,29 @@
   --color-charcoal: 38 38 42; /* secondary dark surfaces */
   --color-ivory: 250 249 246; /* primary light background */
   --color-cream: 244 241 234; /* secondary light surface */
-  --color-gold: 176 141 87; /* muted luxury gold accent */
-  --color-gold-light: 201 169 110; /* lighter gold for highlights */
-  --color-muted: 120 120 128; /* muted/secondary text */
+  --color-gold: 158 124 68; /* antique luxury gold accent (AA-tuned for surfaces) */
+  --color-gold-light: 191 160 99; /* lighter gold for highlights/hover */
+  --color-muted: 106 106 116; /* muted/secondary text — AA on light backgrounds */
   --color-line: 229 226 219; /* hairline borders */
 
-  /* Typography */
-  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  /*
+   * Typography.
+   * `--font-cormorant` and `--font-inter` are injected by next/font in the app
+   * root layout; the stacks below degrade gracefully if they are unavailable.
+   */
+  --font-serif:
+    var(--font-cormorant), 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
 
-  /* Radius */
+  /* Radius scale */
   --radius: 0.25rem;
+  --radius-sm: 0.125rem;
+  --radius-lg: 0.625rem;
+
+  /* Elevation — luxury: soft, low-spread, warm-neutral shadows */
+  --shadow-sm: 0 1px 2px rgb(18 18 20 / 0.04);
+  --shadow-md: 0 12px 32px -14px rgb(18 18 20 / 0.14);
+  --shadow-lg: 0 28px 64px -22px rgb(18 18 20 / 0.2);
 }

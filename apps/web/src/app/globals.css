@@ -6,13 +6,146 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
   }
 
   body {
     @apply bg-ivory text-ink font-sans antialiased;
+    font-feature-settings: 'kern', 'liga', 'calt';
+  }
+
+  /* Luxury heading rhythm — serif display with tight tracking and balanced wrapping. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-serif font-light text-ink;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   ::selection {
     @apply bg-gold/20 text-ink;
+  }
+
+  /* Consistent, visible keyboard focus across interactive elements. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-gold ring-offset-2 ring-offset-ivory;
+  }
+}
+
+@layer components {
+  /*
+   * Rich-text (CMS) content rendering.
+   * Applied to containers holding server-rendered HTML from the CMS.
+   */
+  .rich-text {
+    @apply text-base leading-relaxed text-ink/90;
+  }
+
+  .rich-text > * + * {
+    @apply mt-6;
+  }
+
+  .rich-text h2 {
+    @apply mt-14 font-serif text-3xl font-light text-ink;
+  }
+
+  .rich-text h3 {
+    @apply mt-12 font-serif text-2xl font-light text-ink;
+  }
+
+  .rich-text h4 {
+    @apply mt-10 font-serif text-xl font-light text-ink;
+  }
+
+  .rich-text p {
+    @apply leading-[1.85];
+  }
+
+  .rich-text a {
+    @apply text-gold underline decoration-gold/40 underline-offset-4 transition-colors hover:decoration-gold;
+  }
+
+  .rich-text strong {
+    @apply font-medium text-ink;
+  }
+
+  .rich-text em {
+    @apply italic;
+  }
+
+  .rich-text ul {
+    @apply list-disc space-y-2 pl-6 marker:text-gold;
+  }
+
+  .rich-text ol {
+    @apply list-decimal space-y-2 pl-6 marker:text-gold;
+  }
+
+  .rich-text li {
+    @apply pl-1 leading-relaxed;
+  }
+
+  .rich-text blockquote {
+    @apply my-8 border-l-2 border-gold pl-6 font-serif text-xl font-light italic text-ink;
+  }
+
+  .rich-text img {
+    @apply my-8 w-full rounded;
+  }
+
+  .rich-text figure {
+    @apply my-8;
+  }
+
+  .rich-text figcaption {
+    @apply mt-3 text-center text-xs uppercase tracking-wide text-muted;
+  }
+
+  .rich-text hr {
+    @apply my-12 border-line;
+  }
+
+  .rich-text table {
+    @apply my-8 w-full border-collapse text-sm;
+  }
+
+  .rich-text thead {
+    @apply border-b border-line;
+  }
+
+  .rich-text th {
+    @apply px-4 py-3 text-left text-xs uppercase tracking-luxe text-muted;
+  }
+
+  .rich-text td {
+    @apply border-b border-line px-4 py-3 align-top;
+  }
+
+  .rich-text h2:first-child,
+  .rich-text h3:first-child,
+  .rich-text p:first-child {
+    @apply mt-0;
+  }
+}
+
+/* Honour users who prefer reduced motion — disable animation & smooth scroll. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

@@ -26,7 +26,7 @@ export function BlogPostGrid({ posts, className, heading }: BlogPostGridProps): 
       {heading ? (
         <h2 className="mb-10 text-center font-serif text-2xl font-light text-ink">{heading}</h2>
       ) : null}
-      <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => (
           <BlogPostCard key={post.id} post={post} />
         ))}

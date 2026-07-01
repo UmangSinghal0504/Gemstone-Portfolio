@@ -5,6 +5,13 @@
  * Phase 2.1a adds public layout shell components driven by CMS DTOs.
  */
 export { cn } from './utils/cn';
+export { Button, ButtonLink, buttonClassName } from './primitives/Button';
+export type {
+  ButtonProps,
+  ButtonLinkProps,
+  ButtonVariant,
+  ButtonSize,
+} from './primitives/Button';
 export { Container } from './layout/Container';
 export type { ContainerProps } from './layout/Container';
 export { SiteHeader } from './layout/SiteHeader';
@@ -34,3 +41,5 @@ export { BlogPostGrid } from './editorial/BlogPostGrid';
 export type { BlogPostGridProps } from './editorial/BlogPostGrid';
 export { TestimonialsBlock, TeamGridBlock } from './blocks/EditorialBlocks';
 export type { TestimonialsBlockProps, TeamGridBlockProps } from './blocks/EditorialBlocks';
+export { InquiryForm } from './inquiry/InquiryForm';
+export type { InquiryFormProps } from './inquiry/InquiryForm';

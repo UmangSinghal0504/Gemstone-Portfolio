@@ -87,7 +87,7 @@ export function TeamGridBlock({ heading, members, className }: TeamGridBlockProp
             <p className="mt-1 text-xs uppercase tracking-luxe text-muted">{member.role}</p>
             {member.bioHtml ? (
               <div
-                className="prose prose-sm prose-neutral mx-auto mt-4 max-w-xs text-left text-muted"
+                className="rich-text mx-auto mt-4 max-w-xs text-left text-sm text-muted"
                 dangerouslySetInnerHTML={{ __html: member.bioHtml }}
               />
             ) : null}

@@ -31,27 +31,34 @@ export function BlogPostCard({
 
   return (
     <article className={cn('group', className)}>
-      <a href={href} className="block">
-        <div className="aspect-[16/10] overflow-hidden bg-ink/5">
+      <a
+        href={href}
+        className="block rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-ivory"
+      >
+        <div className="relative aspect-[16/10] overflow-hidden rounded bg-cream shadow-sm transition-shadow duration-500 group-hover:shadow-lg">
           {post.featuredImage ? (
             <CmsImage
               asset={post.featuredImage}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-sm uppercase tracking-luxe text-muted">
+            <div className="flex h-full items-center justify-center bg-cream text-sm uppercase tracking-luxe text-muted">
               Journal
             </div>
           )}
         </div>
-        <div className="mt-4 space-y-2">
+        <div className="mt-5 space-y-2">
           {dateLabel ? (
             <time className="text-xs uppercase tracking-luxe text-muted" dateTime={post.publishedAt}>
               {dateLabel}
             </time>
           ) : null}
-          <h3 className="font-serif text-xl font-light text-ink">{post.title}</h3>
-          {post.excerpt ? <p className="line-clamp-3 text-sm text-muted">{post.excerpt}</p> : null}
+          <h3 className="font-serif text-xl font-light text-ink transition-colors group-hover:text-gold">
+            {post.title}
+          </h3>
+          {post.excerpt ? (
+            <p className="line-clamp-3 text-sm leading-relaxed text-muted">{post.excerpt}</p>
+          ) : null}
         </div>
       </a>
     </article>
@@ -75,7 +82,7 @@ export function BlogPostDetail({ post, className }: BlogPostDetailProps): ReactE
   const dateLabel = formatDate(post.publishedAt);
 
   return (
-    <article className={cn('px-6 py-12', className)}>
+    <article className={cn('px-4 py-16 sm:px-6 lg:py-20', className)}>
       <header className="mx-auto max-w-3xl text-center">
         {dateLabel ? (
           <time className="text-xs uppercase tracking-luxe text-muted" dateTime={post.publishedAt}>
@@ -92,7 +99,7 @@ export function BlogPostDetail({ post, className }: BlogPostDetailProps): ReactE
       ) : null}
       {post.contentHtml ? (
         <div
-          className="prose prose-neutral mx-auto mt-12 max-w-3xl leading-relaxed text-ink/90"
+          className="rich-text mx-auto mt-12 max-w-3xl"
           dangerouslySetInnerHTML={{ __html: post.contentHtml }}
         />
       ) : null}

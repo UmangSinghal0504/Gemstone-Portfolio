@@ -331,6 +331,14 @@ export function GemstoneMediaGallery(props: GemstoneMediaGalleryProps): ReactEle
   useEffect(() => {
     if (!autoPlayEnabled || video360Playing || !hasMultiple) return undefined;
 
+    // Respect users who prefer reduced motion — do not auto-advance.
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % itemCount);
       setVideo360Playing(false);
