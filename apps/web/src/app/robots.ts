@@ -12,7 +12,18 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: allowIndexing ? '/' : undefined,
-      disallow: allowIndexing ? ['/api/'] : ['/'],
+      disallow: allowIndexing
+        ? [
+            '/api/',
+            '/admin',
+            '/admin/',
+            '/compare',
+            '/compare/',
+            '/consultation/success',
+            '/consultation/success/',
+            '/_next/',
+          ]
+        : ['/'],
     },
     sitemap: new URL('/sitemap.xml', siteUrl).toString(),
   };

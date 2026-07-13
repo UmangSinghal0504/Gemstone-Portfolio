@@ -4,7 +4,7 @@ import { isAdmin } from '../access';
 import { auditBeforeChange, auditFields } from '../fields/audit';
 
 /**
- * Customer inquiry records (Phase 3.1A).
+ * Customer inquiry records (Phase 3.1A + 3.6 consultation extensions).
  *
  * Creation is blocked on the public REST API; the application creates inquiries
  * via Payload Local API with overrideAccess from InquiryService.
@@ -62,7 +62,69 @@ export const Inquiries: CollectionConfig = {
     { name: 'email', type: 'email', required: true },
     { name: 'phone', type: 'text' },
     { name: 'company', type: 'text' },
+    { name: 'country', type: 'text' },
     { name: 'message', type: 'textarea', required: true },
+    {
+      name: 'consultationPurpose',
+      type: 'select',
+      options: [
+        { label: 'Investment', value: 'investment' },
+        { label: 'Jewellery', value: 'jewellery' },
+        { label: 'Collection', value: 'collection' },
+        { label: 'Astrology', value: 'astrology' },
+        { label: 'Gift', value: 'gift' },
+        { label: 'Other', value: 'other' },
+      ],
+      admin: { description: 'Consultation intent (Phase 3.6).' },
+    },
+    {
+      name: 'budget',
+      type: 'text',
+      admin: { description: 'Stated budget range.' },
+    },
+    {
+      name: 'preferredDate',
+      type: 'date',
+      admin: { date: { pickerAppearance: 'dayOnly' } },
+    },
+    { name: 'preferredTime', type: 'text' },
+    {
+      name: 'preferredContact',
+      type: 'select',
+      options: [
+        { label: 'Email', value: 'email' },
+        { label: 'Phone', value: 'phone' },
+        { label: 'WhatsApp', value: 'whatsapp' },
+      ],
+    },
+    { name: 'referenceCode', type: 'text' },
+    { name: 'preferredGemstone', type: 'text' },
+    { name: 'preferredCollection', type: 'text' },
+    { name: 'whatsappPreferred', type: 'checkbox', defaultValue: false },
+    { name: 'newsletterOptIn', type: 'checkbox', defaultValue: false },
+    {
+      name: 'inquirySource',
+      type: 'select',
+      index: true,
+      options: [
+        { label: 'Consultation page', value: 'consultation_page' },
+        { label: 'Contact page', value: 'contact_page' },
+        { label: 'Gemstone detail', value: 'gemstone_detail' },
+        { label: 'Collection detail', value: 'collection_detail' },
+        { label: 'Compare', value: 'compare' },
+        { label: 'Search', value: 'search' },
+        { label: 'Homepage', value: 'homepage' },
+        { label: 'Other', value: 'other' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    { name: 'sourcePath', type: 'text', admin: { position: 'sidebar' } },
+    { name: 'sourceSearchQuery', type: 'text', admin: { position: 'sidebar' } },
+    { name: 'sourceGemstoneSlug', type: 'text', admin: { position: 'sidebar' } },
+    { name: 'sourceCollectionSlug', type: 'text', admin: { position: 'sidebar' } },
+    { name: 'utmSource', type: 'text', admin: { position: 'sidebar' } },
+    { name: 'utmMedium', type: 'text', admin: { position: 'sidebar' } },
+    { name: 'utmCampaign', type: 'text', admin: { position: 'sidebar' } },
     {
       name: 'gemstone',
       type: 'relationship',
@@ -81,6 +143,14 @@ export const Inquiries: CollectionConfig = {
       relationTo: 'categories',
       admin: { description: 'Optional related category.' },
     },
+    {
+      name: 'comparedGemstones',
+      type: 'relationship',
+      relationTo: 'gemstones',
+      hasMany: true,
+      admin: { description: 'Gemstones from a compare session (max 4).' },
+    },
+    { name: 'comparedGemstoneSlugs', type: 'text', admin: { readOnly: true } },
     ...auditFields,
   ],
 };

@@ -30,6 +30,7 @@ export function CollectionCard({
             <CmsImage
               asset={collection.coverImage}
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
           ) : (
             <div className="flex h-full items-center justify-center bg-cream text-sm uppercase tracking-luxe text-muted">

@@ -4,39 +4,172 @@
 >
 > **Documentation responsibilities:** this file owns **live status** (current phase, progress, active tasks, known issues, next milestone). [`README.md`](./README.md) only _mirrors_ a snapshot of it. [`ROADMAP.md`](./ROADMAP.md) owns **long-term planning** and future phases. If any status conflict arises, **this file wins.**
 >
-> **Last updated:** 2026-06-27
+> **Last updated:** 2026-07-13 (Phase 3.7.1 baseline freeze)
 
 ---
 
 ## Snapshot
 
-| Field                                 | Value                                                                     |
-| ------------------------------------- | ------------------------------------------------------------------------- |
-| **Current version**                   | `0.4.3-phase2.1d` (Phase 2.1e polish wired locally)                          |
-| **Current phase**                     | Phase 2.1 — Public Website Integration ✅ _complete; awaiting Phase 2.2 approval_ |
-| **Overall progress**                  | `~55%` (Phase 2.1a–e: full public read path)                               |
-| **Current milestone**                 | Phase 2.1 complete → Owner approval for Phase 2.2                            |
-| **Current objective**                 | Approve Phase 2.1; begin Phase 2.2 (customer accounts)                       |
-| **Next phase milestone**              | Phase 2.2 — Customer Accounts & Inquiries/CRM                              |
-| **Deployment path (development)**     | Path A — Free Tier (Neon Postgres + Vercel + R2)                          |
+| Field                             | Value                                                                              |
+| --------------------------------- | ---------------------------------------------------------------------------------- |
+| **Current version**               | `0.5.0-phase3.7.1` (luxury portfolio baseline frozen)                              |
+| **Current phase**                 | Phase 3.7.1 — Project Stabilization & Baseline ✅                                  |
+| **Overall progress**              | `~70%` (luxury public site + CMS + inquiry + SEO baseline complete)                |
+| **Current milestone**             | Stable baseline ready for Owner review / next feature phase approval               |
+| **Current objective**             | Freeze completed work; no new features until Owner green-lights next phase         |
+| **Next phase milestone**          | TBD by Owner (accounts, CRM expansion, commerce, analytics, or AI — not started)   |
+| **Deployment path (development)** | Path A — Free Tier (Neon Postgres + Vercel + R2)                                   |
+
+---
+
+## Completed Features (Baseline)
+
+### Public experience (React-owned layouts)
+
+- Homepage (premium React composition + CMS-mapped content)
+- About (`/about-us`)
+- Contact (`/contact`) + inquiry form
+- Collections list + collection detail
+- Gemstones list + gemstone detail (gallery, specs, enquire)
+- Journal list + journal post detail
+- Search & discovery (`/search`, URL filters, facets, drawer)
+- Compare (`/compare`, tray, max 4, localStorage + URL)
+- Consultation (`/consultation` multi-step + `/consultation/success`)
+- Site header / footer / navigation from CMS globals
+- Production SEO: metadata, JSON-LD, sitemap, robots
+
+### Platform foundations
+
+- Hexagonal monorepo (ports & adapters)
+- Payload CMS in dedicated `apps/cms` (ADR-0006)
+- Portable CMS schema in `@gemstone/cms`
+- Payload adapter + Local API transport
+- Contracts (Zod DTOs) + core services + runtime DI
+- Inquiry pipeline (`POST /api/inquiries`) with consultation extensions
+- Email port + templates (noop delivery until provider wired)
+- Design system (`@gemstone/ui`) tokens + premium components
+
+---
+
+## Architecture Summary
+
+**Hexagonal (Ports & Adapters):**
+
+```
+apps/web  →  @gemstone/runtime  →  @gemstone/core (services/ports)
+                ↓
+         @gemstone/adapter-payload  →  Payload Local API  →  PostgreSQL / media
+apps/cms  →  @gemstone/cms/schema (Payload admin only)
+```
+
+| Layer | Package | Owns |
+| ----- | ------- | ---- |
+| Storefront | `apps/web` | Routes, metadata, JSON-LD, Next wiring |
+| UI | `@gemstone/ui` | Layout, components, styling, animations, UX |
+| Contracts | `@gemstone/contracts` | Zod DTOs shared across boundaries |
+| Core | `@gemstone/core` | Domain, ports, services (no CMS imports) |
+| Runtime | `@gemstone/runtime` | Composition root / DI |
+| Adapter | `@gemstone/adapter-payload` | Repositories, mappers, transport |
+| CMS schema | `@gemstone/cms` | Portable Payload collections/globals |
+| CMS host | `apps/cms` | Admin UI, REST/GraphQL |
+
+**Philosophy:** React owns layout/UX. CMS owns content (text, images, CTAs, rich text, relationships). Premium pages use typed React compositions — not a generic block renderer as the page shell.
+
+---
+
+## Folder Structure (high level)
+
+```
+apps/
+  web/                 Public Next.js storefront
+  cms/                 Payload admin host
+packages/
+  ui/                  Design system + premium page components
+  contracts/           Shared DTOs (Zod)
+  core/                Domain + ports + services
+  runtime/             DI container
+  adapters/payload/    Payload adapter (repos/mappers/transport)
+  cms/                 Portable CMS schema + constants
+docs/                  ADRs, decisions, runbooks
+```
+
+---
+
+## Data Flow
+
+1. Editor publishes content in Payload Admin (`apps/cms`).
+2. `apps/web` calls `getContentServices()` → `@gemstone/runtime`.
+3. Services call repository ports; Payload adapter loads via Local API.
+4. Mappers emit clean DTOs (`@gemstone/contracts`).
+5. Route maps DTOs → UI props; `@gemstone/ui` renders premium layout.
+
+Inquiries: browser → `POST /api/inquiries` → `InquiryService` → inquiry repository → Payload `inquiries` collection (+ prepared email templates via noop `EmailPort`).
+
+---
+
+## Repository & DTO Patterns
+
+- **Ports** in `@gemstone/core` define read/write contracts (`CatalogRepositoryPort`, `SearchRepositoryPort`, `InquiryRepositoryPort`, …).
+- **Adapters** implement ports with Payload transport; no Payload types leak into web/UI.
+- **DTOs** validated with Zod; UI and routes consume DTOs only.
+- Temporary catalog orchestration via `CatalogService`; search via catalog-backed `SearchService` (Meilisearch deferred).
+
+---
+
+## CMS Architecture
+
+- Collections: pages, sections, gemstones, collections, categories, origins, treatments, laboratories, certificates, tags, blog posts, testimonials, team, media, redirects, inquiries, users, …
+- Globals: Site Settings, Navigation, Footer
+- Media: uploads + renditions; public site uses `MediaAssetDto` URLs
+- Draft/publish + SEO fields on content entities
+- Admin at `/admin` on CMS host (default port `3001`)
+
+---
+
+## Public Routes
+
+| Route | Purpose |
+| ----- | ------- |
+| `/` | Homepage |
+| `/about-us` | About |
+| `/contact` | Contact + inquiry |
+| `/collections`, `/collections/[slug]` | Collections |
+| `/gemstones`, `/gemstones/[slug]` | Catalog |
+| `/journal`, `/journal/[slug]` | Editorial |
+| `/search` | Discovery (filtered URLs noindex) |
+| `/compare` | Comparison (noindex) |
+| `/consultation`, `/consultation/success` | Private consultation |
+| `/api/health`, `/api/inquiries`, `/api/search/suggest` | APIs |
+| `/sitemap.xml`, `/robots.txt` | SEO |
+
+CMS Admin: `http://localhost:3001/admin` (dev).
 
 ---
 
 ## Phases
 
-### ✅ Completed Phases
+### ✅ Completed (baseline)
 
-- **Phase 0 — Foundations** (approved by Owner; PASS WITH MINOR ISSUES).
-- **Phase 1 — Luxury Portfolio + Full CMS** (built & self-verified; **pending Owner approval** + live runtime check).
+- Phase 0 — Foundations
+- Phase 1 — Luxury Portfolio + Full CMS
+- Phase 2.1 — Public website integration (read path)
+- Phase 3.1 — Inquiry foundation
+- Phase 3.2–3.3 — Premium page compositions (Home/About/Contact + catalog detail polish in delivery stream)
+- Phase 3.4 — Luxury Search & Discovery
+- Phase 3.5 — Luxury Comparison
+- Phase 3.6 — Luxury Consultation & Inquiry experience
+- Phase 3.7 — Production SEO, performance & discoverability
+- **Phase 3.7.1 — Project Stabilization & Baseline** (this freeze)
 
-### ⏭️ Remaining Phases
+### ⏭️ Future (not started in this baseline)
 
-- Phase 2 — Customer Accounts & Inquiries/CRM _(next)_
-- Phase 3 — Inventory & E-commerce
-- Phase 4 — Internationalization & Analytics
-- Phase 5 — AI Layer (Search & Chatbot)
+- Customer accounts / wishlists
+- Payments / checkout / inventory commerce
+- Analytics productization
+- AI search / recommendations
+- Dealer portal / auctions
 
-> Full detail in [`ROADMAP.md`](./ROADMAP.md).
+> Planning detail remains in [`ROADMAP.md`](./ROADMAP.md); live status here wins if they diverge.
 
 ---
 
@@ -44,52 +177,41 @@
 
 ### Open Tasks
 
-- [ ] **Live runtime verification** of `apps/cms` (`pnpm start`) against a real PostgreSQL — blocked on a `DATABASE_URL` (Neon free tier) or local Docker in this environment.
-- [ ] **Owner approval of Phase 1** (clear [`QUALITY_GATE.md`](./QUALITY_GATE.md) and authorize Phase 2).
+- [ ] Owner review of Phase 3.7.1 baseline (approve freeze / choose next phase)
+- [ ] Optional: commit baseline with suggested message (see report) — **do not push unless requested**
+- [ ] Production env hardening (`ALLOW_INDEXING`, secrets, hosting) when deploying
 
-### Completed Tasks (Phase 1)
+### Completed Tasks (recent)
 
-- [x] **Testing foundation**: Vitest across the monorepo, `pnpm test`, core unit test proving CMS/DB/frontend-independent testability; Quality Gate + docs updated.
-- [x] **ADR-0006**: dedicated `apps/cms` Payload host (Option 2); docs updated.
-- [x] **`apps/cms`**: Next.js + Payload host (admin + REST + GraphQL), isolated from the public site.
-- [x] **PostgreSQL** wired via `@payloadcms/db-postgres`; Neon + local Docker documented (`docker-compose.yml`).
-- [x] **Authentication**: Payload auth on `users` with login-attempt limits, lockout, short-lived tokens, and RBAC (owner/admin/editor; sales/customer reserved).
-- [x] **18 collections + 3 globals** implemented (portable schema in `@gemstone/cms`).
-- [x] **Media library**: upload pipeline, image renditions, S3-or-local storage, metadata hooks (hash, dimensions, dominant colour).
-- [x] **Page builder**: 15-block library + reusable Sections.
-- [x] **SEO** (portable, plugin-free), **draft/publish + version history**, **audit fields** (createdBy/updatedBy).
-- [x] **Globals**: Site Settings (business/contact/social/maps/analytics/currency/brand/maintenance/default SEO), Navigation, Footer.
-- [x] Verified: `pnpm lint`, `pnpm type-check`, `pnpm test`, `pnpm build` all green; public app boots and `/api/health` returns `200` with `cms.configured: true`.
+- [x] Lint clean (`pnpm lint`)
+- [x] Web + CMS app type-check clean
+- [x] Public routes + admin smoke verification for baseline
+- [x] `PROJECT_STATUS.md` + `CHANGELOG.md` updated for Phase 3.x stream
 
 ---
 
-## Known Issues
+## Known Issues / Notes
 
-- **Live CMS runtime not yet verified in this environment** — Docker is not installed and no managed Postgres credentials are available here, so `pnpm start` for `apps/cms` (which connects + runs migrations on first boot) could not be exercised. The public app (`apps/web`) was smoke-tested successfully. See Technical Debt.
+- Cold-start / first-hit latency on some routes can be high under local Next + Payload Local API (timeouts possible on first request; subsequent requests typically 200). Phase 3.7.1 smoke: all listed public routes + `/admin` returned **HTTP 200** after retry where first hits timed out.
+- Dev warning: optional peer `cli-color` missing under `json-schema-to-typescript` (Payload typegen path) — noisy but non-blocking for lint/type-check and page 200s.
+- Intermittent Next dev log: `Failed to generate static paths for /[slug]` (`PageNotFoundError` for `(site)/[slug]/page`) — catch-all still serves when compiled; monitor if it recurs after cache clean.
+- CMS edit → site reflection verified by architecture (typed page-content mappers + globals); live Admin save cycle left for Owner spot-check.
+- Email delivery is intentionally **noop** until a provider adapter is configured (`EmailPort` + templates ready).
+- Filtered `/search?*` URLs are **noindex**; bare `/search` may index. Compare + consultation success are noindex.
+- `README.md` / `ROADMAP.md` phase numbering historically mixed “Phase 2 customer accounts” with the delivered “public integration / luxury pages” stream — **this file is authoritative for what is actually built.**
 
 ---
 
 ## Risks
 
-| Risk                                     | Severity | Mitigation                                                      |
-| ---------------------------------------- | -------- | --------------------------------------------------------------- |
-| Live runtime gate not closed locally     | Medium   | Provide `DATABASE_URL` (Neon) or Docker; one command to verify. |
-| Scope is large and long-running          | Medium   | Strict phased delivery with approval gates.                     |
-| Self-hosting adds ops burden (if Path B) | Medium   | Coolify + Cloudflare + documented runbooks.                     |
-| CMS lock-in over time                    | Low      | Payload isolated behind adapter (ADR-0002/0006).                |
-| Documentation drift                      | Low      | Mandatory doc-sync at end of each phase.                        |
-
----
-
-## Technical Debt
-
-- **Live `apps/cms` runtime verification pending** a PostgreSQL connection (Neon `DATABASE_URL` or Docker). All static gates (lint/type/test/build) pass and the public app runs.
-- **Payload generated types** (`payload-types.ts`) not committed; regenerate with `pnpm --filter @gemstone/cms-app generate:types` once a DB is available (not required for the current build — collections are referenced by slug).
-- **Public frontend rendering of CMS content** is intentionally deferred to later phases (Phase 1 delivers the CMS backend + admin; the storefront read-path lands next).
-- **Integration/e2e tests** for the adapter and admin flows to be added alongside the storefront read-path.
+| Risk | Severity | Mitigation |
+| ---- | -------- | ---------- |
+| Scope creep before baseline commit | Medium | Phase 3.7.1 freeze — no features until approval |
+| Docs drift (README/ROADMAP vs reality) | Low | Status owned here; mirror README after approval |
+| Local cold-start timeouts mistaken for outages | Low | Retry routes; keep CMS + web both running |
 
 ---
 
 ## How to use this file
 
-On returning to the project: read this first, then [`AI_CONTEXT.md`](./AI_CONTEXT.md) (for AI sessions), then [`ROADMAP.md`](./ROADMAP.md) and [`DEVELOPMENT_LOG.md`](./DEVELOPMENT_LOG.md) for detail.
+On returning to the project: read this first, then [`AI_CONTEXT.md`](./AI_CONTEXT.md), then [`ROADMAP.md`](./ROADMAP.md) / [`CHANGELOG.md`](./CHANGELOG.md) for history.

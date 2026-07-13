@@ -285,6 +285,8 @@ export function GemstoneMediaGallery(props: GemstoneMediaGalleryProps): ReactEle
   const [video360Playing, setVideo360Playing] = useState(false);
   const [activeVideo360Index, setActiveVideo360Index] = useState<number | null>(null);
   const [loadedYouTube, setLoadedYouTube] = useState<Set<string>>(() => new Set());
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const regionRef = useRef<HTMLDivElement>(null);
 
@@ -302,6 +304,7 @@ export function GemstoneMediaGallery(props: GemstoneMediaGalleryProps): ReactEle
       setActiveIndex(normalized);
       setVideo360Playing(false);
       setActiveVideo360Index(null);
+      setIsZoomed(false);
     },
     [itemCount],
   );
@@ -327,6 +330,27 @@ export function GemstoneMediaGallery(props: GemstoneMediaGalleryProps): ReactEle
   const resumeAutoPlay = useCallback(() => {
     setAutoPlayEnabled(true);
   }, []);
+
+  const closeFullscreen = useCallback(() => {
+    setIsFullscreen(false);
+    setIsZoomed(false);
+  }, []);
+
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeFullscreen();
+      if (event.key === 'ArrowLeft') goPrev();
+      if (event.key === 'ArrowRight') goNext();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [closeFullscreen, goNext, goPrev, isFullscreen]);
 
   useEffect(() => {
     if (!autoPlayEnabled || video360Playing || !hasMultiple) return undefined;
@@ -407,12 +431,26 @@ export function GemstoneMediaGallery(props: GemstoneMediaGalleryProps): ReactEle
             )}
           >
             {item.kind === 'image' ? (
-              <CmsImage
-                asset={item.asset}
-                className="h-full w-full object-cover"
-                priority={index === 0}
-                sizes="(max-width: 1024px) 100vw, 50vw"
-              />
+              <button
+                type="button"
+                className="h-full w-full cursor-zoom-in"
+                aria-label={`Zoom ${item.label}`}
+                onClick={() => {
+                  stopAutoPlay();
+                  setIsZoomed(true);
+                  setIsFullscreen(true);
+                }}
+              >
+                <CmsImage
+                  asset={item.asset}
+                  className={cn(
+                    'h-full w-full object-cover transition-transform duration-500',
+                    isZoomed && index === activeIndex && 'scale-110',
+                  )}
+                  priority={index === 0}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                />
+              </button>
             ) : null}
             {item.kind === 'video360' ? (
               <Video360Slide
@@ -460,6 +498,21 @@ export function GemstoneMediaGallery(props: GemstoneMediaGalleryProps): ReactEle
           </>
         ) : null}
 
+        {activeItem.kind === 'image' ? (
+          <button
+            type="button"
+            onClick={() => {
+              stopAutoPlay();
+              setIsFullscreen(true);
+              setIsZoomed(true);
+            }}
+            aria-label="Open fullscreen viewer"
+            className="absolute right-3 top-3 z-20 border border-line/80 bg-ivory/90 px-3 py-1.5 text-xs uppercase tracking-luxe text-ink shadow-sm backdrop-blur-sm transition hover:border-gold hover:text-gold"
+          >
+            Fullscreen
+          </button>
+        ) : null}
+
         {!autoPlayEnabled && hasMultiple ? (
           <button
             type="button"
@@ -504,6 +557,69 @@ export function GemstoneMediaGallery(props: GemstoneMediaGalleryProps): ReactEle
       <p className="sr-only" aria-live="polite">
         Showing {activeItem.label}
       </p>
+
+      {isFullscreen && activeItem.kind === 'image' ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Fullscreen gemstone image"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 p-4"
+          onClick={closeFullscreen}
+        >
+          <button
+            type="button"
+            onClick={closeFullscreen}
+            aria-label="Close fullscreen viewer"
+            className="absolute right-4 top-4 border border-ivory/40 px-3 py-1.5 text-xs uppercase tracking-luxe text-ivory transition hover:border-gold hover:text-gold"
+          >
+            Close
+          </button>
+          {hasMultiple ? (
+            <>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  goPrev();
+                }}
+                aria-label="Previous media"
+                className="absolute left-4 top-1/2 -translate-y-1/2 border border-ivory/40 p-2 text-ivory transition hover:border-gold hover:text-gold"
+              >
+                <ChevronIcon direction="left" />
+              </button>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  goNext();
+                }}
+                aria-label="Next media"
+                className="absolute right-4 top-1/2 -translate-y-1/2 border border-ivory/40 p-2 text-ivory transition hover:border-gold hover:text-gold"
+              >
+                <ChevronIcon direction="right" />
+              </button>
+            </>
+          ) : null}
+          <button
+            type="button"
+            className="relative max-h-[90vh] max-w-[90vw] overflow-auto"
+            aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
+            onClick={(event) => {
+              event.stopPropagation();
+              setIsZoomed((value) => !value);
+            }}
+          >
+            <CmsImage
+              asset={activeItem.asset}
+              className={cn(
+                'max-h-[90vh] w-auto max-w-[90vw] object-contain transition-transform duration-300',
+                isZoomed ? 'scale-125 cursor-zoom-out' : 'cursor-zoom-in',
+              )}
+              sizes="90vw"
+            />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

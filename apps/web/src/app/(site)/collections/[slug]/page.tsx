@@ -5,6 +5,8 @@ import type { ReactElement } from 'react';
 import { getContentServices } from '../../../../lib/cms-services';
 import { CollectionDetailView, Container } from '@gemstone/ui';
 
+import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from '../../../../lib/json-ld/builders';
+import { JsonLdScript } from '../../../../lib/json-ld/JsonLdScript';
 import { buildCollectionDetailMetadata } from '../../../../lib/site-metadata';
 
 export const dynamic = 'force-dynamic';
@@ -27,8 +29,19 @@ export default async function CollectionDetailPage({ params }: PageProps): Promi
   if (!collection) notFound();
 
   return (
-    <Container>
-      <CollectionDetailView collection={collection} />
-    </Container>
+    <>
+      <JsonLdScript id="ld-collection" data={buildCollectionPageJsonLd(collection)} />
+      <JsonLdScript
+        id="ld-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Collections', path: '/collections' },
+          { name: collection.name, path: `/collections/${collection.slug}` },
+        ])}
+      />
+      <Container>
+        <CollectionDetailView collection={collection} />
+      </Container>
+    </>
   );
 }

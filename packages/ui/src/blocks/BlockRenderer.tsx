@@ -52,60 +52,131 @@ function asMedia(value: unknown): MediaAssetDto | undefined {
 function HeroBannerBlock({ data }: { data: Record<string, unknown> }): ReactElement {
   const background = asMedia(data.background);
   const alignment = asString(data.alignment) ?? 'center';
-  const alignClass =
-    alignment === 'left' ? 'items-start text-left' : alignment === 'right' ? 'items-end text-right' : 'items-center text-center';
+  const heading = String(data.heading ?? '');
+  const subheading = data.subheading ? String(data.subheading) : undefined;
   const ctas = Array.isArray(data.ctas)
     ? data.ctas.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
     : [];
 
+  const isLeft = alignment === 'left';
+  const isRight = alignment === 'right';
+  const contentAlignClass = isLeft
+    ? 'items-start text-left'
+    : isRight
+      ? 'items-end text-right'
+      : 'items-center text-center';
+  const contentWidthClass = isLeft
+    ? 'mr-auto max-w-[700px]'
+    : isRight
+      ? 'ml-auto max-w-[700px]'
+      : 'mx-auto max-w-[700px]';
+  const subheadingWidthClass = isLeft || isRight ? 'max-w-[36rem]' : 'mx-auto max-w-[36rem]';
+
   return (
-    <section className="relative flex min-h-[68vh] items-stretch overflow-hidden bg-ink text-ivory">
+    <section
+      aria-labelledby={heading ? 'hero-heading' : undefined}
+      className="relative flex min-h-[clamp(20rem,58vh,60vh)] items-center overflow-hidden bg-ink text-ivory md:min-h-[clamp(22rem,64vh,68vh)] lg:min-h-[clamp(22rem,64vh,72vh)]"
+    >
       {background ? (
-        <CmsImage asset={background} className="absolute inset-0 h-full w-full object-cover" priority />
+        <div className="absolute inset-0" aria-hidden>
+          <CmsImage
+            asset={background}
+            className="h-full w-full object-cover object-center motion-safe:scale-[1.02] motion-safe:transition-transform motion-safe:duration-[1.2s] motion-reduce:scale-100"
+            priority
+            sizes="100vw"
+          />
+        </div>
       ) : null}
+
       {data.overlay !== false ? (
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/45 to-ink/20"
-          aria-hidden
-        />
+        <>
+          <div
+            className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/55 to-black/75"
+            aria-hidden
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/30"
+            aria-hidden
+          />
+          <div
+            className={cn(
+              'absolute inset-0',
+              isLeft && 'bg-gradient-to-r from-black/45 via-black/15 to-transparent',
+              isRight && 'bg-gradient-to-l from-black/45 via-black/15 to-transparent',
+            )}
+            aria-hidden
+          />
+        </>
       ) : null}
-      <div
-        className={cn(
-          'relative z-10 mx-auto flex w-full max-w-4xl flex-col justify-center px-4 py-28 sm:px-6 lg:py-36 motion-safe:animate-fade-up',
-          alignClass,
-        )}
-      >
-        <h1 className="font-serif text-4xl font-light leading-[1.05] sm:text-5xl lg:text-6xl">
-          {String(data.heading ?? '')}
-        </h1>
-        {data.subheading ? (
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory/85">
-            {String(data.subheading)}
-          </p>
-        ) : null}
-        {ctas.length > 0 ? (
-          <div className="mt-10 flex flex-wrap gap-4">
-            {ctas.map((cta, index) => {
-              const isSecondary = asString(cta.style) === 'secondary';
-              return (
-                <ButtonLink
-                  key={index}
-                  href={String(cta.url ?? '#')}
-                  variant={isSecondary ? 'ghost' : 'secondary'}
-                  size="lg"
-                  className={
-                    isSecondary ? 'border-ivory/60 text-ivory hover:bg-ivory/10' : undefined
-                  }
-                >
-                  {String(cta.label ?? '')}
-                </ButtonLink>
-              );
-            })}
-          </div>
-        ) : null}
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+        <div
+          className={cn(
+            'flex w-full flex-col motion-safe:animate-fade-up motion-reduce:animate-none',
+            contentAlignClass,
+            contentWidthClass,
+          )}
+        >
+          {heading ? (
+            <h1
+              id="hero-heading"
+              className="font-serif text-[clamp(2.35rem,4.25vw,3.85rem)] font-light leading-[1.08] text-balance text-ivory drop-shadow-[0_2px_16px_rgba(0,0,0,0.55)] motion-safe:animate-fade-up motion-reduce:animate-none"
+            >
+              {heading}
+            </h1>
+          ) : null}
+
+          {subheading ? (
+            <p
+              className={cn(
+                'mt-4 text-base leading-[1.7] text-ivory/92 drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)] sm:mt-5 sm:text-lg md:leading-relaxed',
+                subheadingWidthClass,
+                'motion-safe:animate-fade-up motion-safe:[animation-delay:120ms] motion-reduce:animate-none',
+              )}
+            >
+              {subheading}
+            </p>
+          ) : null}
+
+          {ctas.length > 0 ? (
+            <div
+              className={cn(
+                'mt-8 flex w-full flex-wrap gap-3 sm:mt-9 sm:gap-4',
+                isCentered(alignment) && 'justify-center',
+                isLeft && 'justify-start',
+                isRight && 'justify-end',
+                'motion-safe:animate-fade-up motion-safe:[animation-delay:220ms] motion-reduce:animate-none',
+              )}
+            >
+              {ctas.map((cta, index) => {
+                const isSecondary = asString(cta.style) === 'secondary';
+                return (
+                  <ButtonLink
+                    key={index}
+                    href={String(cta.url ?? '#')}
+                    variant={isSecondary ? 'outline' : 'secondary'}
+                    size="lg"
+                    className={cn(
+                      'min-w-[11rem] focus-visible:ring-offset-ink',
+                      isSecondary
+                        ? 'border-ivory/50 bg-transparent text-ivory hover:border-gold hover:bg-gold/10 hover:text-ivory'
+                        : 'border-gold bg-gold text-ink shadow-md hover:border-gold-light hover:bg-gold-light',
+                    )}
+                  >
+                    {String(cta.label ?? '')}
+                  </ButtonLink>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
       </div>
     </section>
   );
+}
+
+function isCentered(alignment: string): boolean {
+  return alignment !== 'left' && alignment !== 'right';
 }
 
 function RichTextBlock({ data }: { data: Record<string, unknown> }): ReactElement {

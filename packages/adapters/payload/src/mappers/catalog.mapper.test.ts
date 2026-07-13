@@ -178,4 +178,63 @@ describe('catalog mappers', () => {
     expect(dto?.youtubeVideoUrl).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
     assertNoPayloadInternals(dto);
   });
+
+  it('maps GemstoneDto detail fields from existing CMS relations and attributes', () => {
+    const dto = mapGemstone({
+      id: 13,
+      name: 'Burma Ruby',
+      slug: 'burma-ruby',
+      referenceCode: 'GH-RUBY-013',
+      isInvestmentGrade: true,
+      isRare: true,
+      attributes: {
+        caratWeight: 3.2,
+        color: 'Pigeon blood',
+        clarity: 'VS',
+        cut: 'Excellent',
+        shape: 'cushion',
+        dimensions: { length: 9.1, width: 8.4, depth: 5.2 },
+      },
+      origin: {
+        id: 1,
+        name: 'Mogok',
+        slug: 'mogok',
+        region: 'Myanmar',
+        description: 'Historic ruby valley.',
+        image: { id: 9, alt: 'Mogok', filename: 'mogok.jpg', mimeType: 'image/jpeg' },
+      },
+      treatments: [{ id: 2, name: 'Unheated', slug: 'unheated', description: 'No heat treatment.' }],
+      certificates: [
+        {
+          id: 3,
+          title: 'GIA Report',
+          certificateNumber: '1234567890',
+          summary: 'Natural ruby.',
+          lab: { id: 4, name: 'GIA' },
+          document: { id: 10, alt: 'Certificate', filename: 'cert.pdf', mimeType: 'application/pdf' },
+        },
+      ],
+      collections: [{ id: 5, name: 'Heritage Rubies', slug: 'heritage-rubies' }],
+      media: {
+        featuredImage: {
+          id: 1,
+          alt: 'Ruby',
+          filename: 'ruby.jpg',
+          mimeType: 'image/jpeg',
+        },
+      },
+      pricing: { priceOnRequest: true },
+    });
+
+    expect(dto?.referenceCode).toBe('GH-RUBY-013');
+    expect(dto?.attributes?.caratWeight).toBe(3.2);
+    expect(dto?.attributes?.shape).toBe('cushion');
+    expect(dto?.origin?.name).toBe('Mogok');
+    expect(dto?.treatments?.[0]?.name).toBe('Unheated');
+    expect(dto?.certificates?.[0]?.laboratoryName).toBe('GIA');
+    expect(dto?.collections?.[0]?.slug).toBe('heritage-rubies');
+    expect(dto?.isInvestmentGrade).toBe(true);
+    expect(dto?.isRare).toBe(true);
+    assertNoPayloadInternals(dto);
+  });
 });

@@ -11,13 +11,23 @@ import {
   getCachedSiteSettings,
 } from './cached-services';
 
+export type ToNextMetadataOptions = {
+  openGraphType?: 'website' | 'article';
+  /** When true, robots follow is false regardless of noIndex. */
+  noFollow?: boolean;
+  siteName?: string;
+};
+
 /** Maps framework-neutral SiteMetadata to Next.js Metadata (apps/web only). */
-export function toNextMetadata(meta: SiteMetadata): Metadata {
+export function toNextMetadata(meta: SiteMetadata, options: ToNextMetadataOptions = {}): Metadata {
   const title: Metadata['title'] = meta.titleTemplate
     ? { default: meta.title, template: meta.titleTemplate }
     : meta.title;
 
   const canonical = meta.canonicalUrl ?? meta.siteUrl;
+  const siteName = options.siteName;
+  const index = !meta.noIndex;
+  const follow = options.noFollow === true ? false : !meta.noIndex;
 
   return {
     metadataBase: new URL(meta.siteUrl),
@@ -25,10 +35,11 @@ export function toNextMetadata(meta: SiteMetadata): Metadata {
     description: meta.description,
     alternates: { canonical },
     openGraph: {
-      type: 'website',
+      type: options.openGraphType ?? 'website',
       title: meta.title,
       description: meta.description,
       url: canonical,
+      ...(siteName ? { siteName } : {}),
       ...(meta.ogImageUrl ? { images: [{ url: meta.ogImageUrl }] } : {}),
     },
     twitter: {
@@ -38,14 +49,133 @@ export function toNextMetadata(meta: SiteMetadata): Metadata {
       ...(meta.ogImageUrl ? { images: [meta.ogImageUrl] } : {}),
     },
     robots: {
-      index: !meta.noIndex,
-      follow: !meta.noIndex,
+      index,
+      follow,
+      googleBot: {
+        index,
+        follow,
+      },
     },
   };
 }
 
 export function getPublicSiteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+}
+
+/** Absolute URL helper for canonicals / JSON-LD. */
+export function absoluteUrl(path: string, siteUrl = getPublicSiteUrl()): string {
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  return new URL(path.startsWith('/') ? path : `/${path}`, siteUrl).toString();
+}
+
+type UtilityMetadataInput = {
+  title: string;
+  description: string;
+  path: string;
+  noIndex?: boolean;
+  noFollow?: boolean;
+  ogImageUrl?: string;
+};
+
+/**
+ * Metadata for utility routes (search, compare, consultation) that are not CMS entities.
+ * Reuses SeoService defaults for site name / OG fallback.
+ */
+export async function buildUtilityMetadata(input: UtilityMetadataInput): Promise<Metadata> {
+  const { seo } = getServices();
+  const siteUrl = getPublicSiteUrl();
+  const settings = await getCachedSiteSettings();
+  const defaults = seo.buildDefaultSiteMetadata(settings, siteUrl);
+
+  return toNextMetadata(
+    {
+      title: input.title,
+      description: input.description,
+      siteUrl,
+      canonicalUrl: absoluteUrl(input.path, siteUrl),
+      ogImageUrl: input.ogImageUrl ?? defaults.ogImageUrl,
+      noIndex: input.noIndex ?? false,
+      titleTemplate: defaults.titleTemplate,
+    },
+    {
+      noFollow: input.noFollow,
+      siteName: settings?.businessName,
+    },
+  );
+}
+
+/** Search indexing: only bare `/search` may be indexed; filtered URLs are noindex. */
+export async function buildSearchMetadata(
+  params: Record<string, string | string[] | undefined>,
+): Promise<Metadata> {
+  const first = (value: string | string[] | undefined) =>
+    Array.isArray(value) ? value[0] : value?.trim() || undefined;
+
+  const q = first(params.q);
+  const hasFilters = Boolean(
+    q ||
+      first(params.category) ||
+      first(params.collection) ||
+      first(params.origin) ||
+      first(params.treatment) ||
+      first(params.laboratory) ||
+      first(params.tag) ||
+      first(params.rare) ||
+      first(params.investment) ||
+      first(params.availability) ||
+      first(params.priceOnRequest) ||
+      first(params.shape) ||
+      first(params.cut) ||
+      first(params.color) ||
+      first(params.clarity) ||
+      first(params.sort) ||
+      first(params.page) ||
+      first(params.caratMin) ||
+      first(params.caratMax) ||
+      first(params.limit),
+  );
+
+  const titleParts = ['Search'];
+  if (q) titleParts.push(`“${q}”`);
+  else if (first(params.category)) titleParts.push(String(first(params.category)));
+  else if (first(params.collection)) titleParts.push(String(first(params.collection)));
+  else if (first(params.origin)) titleParts.push(String(first(params.origin)));
+
+  // Canonical always points at clean /search to avoid thin/duplicate filter URLs.
+  return buildUtilityMetadata({
+    title: titleParts.join(' · '),
+    description: 'Search and refine our curated collection of exceptional gemstones.',
+    path: '/search',
+    noIndex: hasFilters,
+  });
+}
+
+export async function buildCompareMetadata(gemstoneCount = 0): Promise<Metadata> {
+  return buildUtilityMetadata({
+    title: gemstoneCount > 0 ? `Compare ${gemstoneCount} gemstones` : 'Compare gemstones',
+    description: 'Side-by-side comparison of exceptional gemstones before private enquiry.',
+    path: '/compare',
+    noIndex: true,
+  });
+}
+
+export async function buildConsultationMetadata(): Promise<Metadata> {
+  return buildUtilityMetadata({
+    title: 'Private Consultation',
+    description: 'Request a private consultation with our gemstone specialists.',
+    path: '/consultation',
+  });
+}
+
+export async function buildConsultationSuccessMetadata(): Promise<Metadata> {
+  return buildUtilityMetadata({
+    title: 'Consultation confirmed',
+    description: 'Your private consultation request has been received.',
+    path: '/consultation/success',
+    noIndex: true,
+    noFollow: true,
+  });
 }
 
 export async function buildPageMetadataForSlug(slug: string): Promise<Metadata> {
@@ -57,10 +187,14 @@ export async function buildPageMetadataForSlug(slug: string): Promise<Metadata> 
   ]);
 
   if (page) {
-    return toNextMetadata(seo.buildPageMetadata(page, settings, siteUrl));
+    return toNextMetadata(seo.buildPageMetadata(page, settings, siteUrl), {
+      siteName: settings?.businessName,
+    });
   }
 
-  return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
+  return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl), {
+    siteName: settings?.businessName,
+  });
 }
 
 export async function buildHomeMetadata(): Promise<Metadata> {
@@ -69,10 +203,14 @@ export async function buildHomeMetadata(): Promise<Metadata> {
   const [page, settings] = await Promise.all([getCachedHomePage(), getCachedSiteSettings()]);
 
   if (page) {
-    return toNextMetadata(seo.buildPageMetadata(page, settings, siteUrl));
+    return toNextMetadata(seo.buildPageMetadata(page, settings, siteUrl), {
+      siteName: settings?.businessName,
+    });
   }
 
-  return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
+  return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl), {
+    siteName: settings?.businessName,
+  });
 }
 
 function mediaOgUrl(
@@ -101,6 +239,7 @@ export async function buildGemstoneListMetadata(categorySlug?: string): Promise<
           settings,
           siteUrl,
         ),
+        { siteName: settings?.businessName },
       );
     }
   }
@@ -116,6 +255,7 @@ export async function buildGemstoneListMetadata(categorySlug?: string): Promise<
       settings,
       siteUrl,
     ),
+    { siteName: settings?.businessName },
   );
 }
 
@@ -128,7 +268,9 @@ export async function buildGemstoneDetailMetadata(slug: string): Promise<Metadat
   ]);
 
   if (!gemstone) {
-    return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
+    return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl), {
+      siteName: settings?.businessName,
+    });
   }
 
   return toNextMetadata(
@@ -144,6 +286,7 @@ export async function buildGemstoneDetailMetadata(slug: string): Promise<Metadat
       settings,
       siteUrl,
     ),
+    { siteName: settings?.businessName },
   );
 }
 
@@ -163,6 +306,7 @@ export async function buildCollectionListMetadata(): Promise<Metadata> {
       settings,
       siteUrl,
     ),
+    { siteName: settings?.businessName },
   );
 }
 
@@ -175,7 +319,9 @@ export async function buildCollectionDetailMetadata(slug: string): Promise<Metad
   ]);
 
   if (!collection) {
-    return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
+    return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl), {
+      siteName: settings?.businessName,
+    });
   }
 
   return toNextMetadata(
@@ -191,6 +337,7 @@ export async function buildCollectionDetailMetadata(slug: string): Promise<Metad
       settings,
       siteUrl,
     ),
+    { siteName: settings?.businessName },
   );
 }
 
@@ -210,6 +357,7 @@ export async function buildJournalListMetadata(): Promise<Metadata> {
       settings,
       siteUrl,
     ),
+    { siteName: settings?.businessName },
   );
 }
 
@@ -222,7 +370,9 @@ export async function buildBlogPostMetadata(slug: string): Promise<Metadata> {
   ]);
 
   if (!post) {
-    return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl));
+    return toNextMetadata(seo.buildDefaultSiteMetadata(settings, siteUrl), {
+      siteName: settings?.businessName,
+    });
   }
 
   return toNextMetadata(
@@ -238,6 +388,6 @@ export async function buildBlogPostMetadata(slug: string): Promise<Metadata> {
       settings,
       siteUrl,
     ),
+    { openGraphType: 'article', siteName: settings?.businessName },
   );
 }
-

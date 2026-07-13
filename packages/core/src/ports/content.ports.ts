@@ -12,6 +12,9 @@ import type {
   NavigationDto,
   PageDto,
   RedirectDto,
+  SearchQuery,
+  SearchResult,
+  SearchSuggestion,
   SiteSettingsDto,
   TeamMemberDto,
   TestimonialDto,
@@ -76,9 +79,14 @@ export type CreateInquiryRepositoryInput = CreateInquiryInput & {
   status: InquiryStatus;
 };
 
-/** Placeholder — Postgres FTS, Meilisearch, Elasticsearch, AI search (Phase 5+). */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface SearchRepositoryPort {}
+/**
+ * Catalog discovery search — Payload-backed in Phase 3.4.
+ * Future adapters: Postgres FTS, Meilisearch, Elasticsearch, AI semantic (Phase 5+).
+ */
+export interface SearchRepositoryPort {
+  searchGemstones(query: SearchQuery): Promise<SearchResult>;
+  suggest(q: string, limit?: number): Promise<SearchSuggestion[]>;
+}
 
 /** Placeholder — future analytics event dispatch adapters. */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type

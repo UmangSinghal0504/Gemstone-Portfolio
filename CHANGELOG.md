@@ -10,7 +10,114 @@ Change categories: **Added**, **Improved**, **Fixed**, **Refactored**, **Securit
 
 ## [Unreleased]
 
-Work in progress for the next phase will be recorded here, then released under a version number when the phase is approved.
+Baseline freeze complete (Phase 3.7.1). Next feature work awaits Owner approval.
+
+---
+
+## [0.5.0] — 2026-07-13 — Phase 3.7.1: Project Stabilization & Baseline
+
+Frozen production-quality baseline for the luxury gemstone public platform (no new features).
+
+### Added
+
+- Updated **`PROJECT_STATUS.md`** as the authoritative live-status baseline (architecture, routes, data flow, completed Phase 3.x stream).
+- Verification pass: `pnpm lint`, `@gemstone/web` type-check, `@gemstone/cms-app` type-check.
+
+### Notes
+
+- Suggested commit message (do not push unless requested): `feat: complete luxury gemstone platform baseline (Phase 3.7)`
+- Ready for Owner review before the next feature phase.
+
+---
+
+## [0.4.7] — 2026-07-13 — Phase 3.7: Production SEO, Performance & Discoverability
+
+Production readiness for SEO and discoverability without UI redesign.
+
+### Added / Improved
+
+- Wired full metadata helpers for `/search`, `/compare`, `/consultation`, `/consultation/success` (canonical, OpenGraph, Twitter, robots).
+- Search indexing policy: bare `/search` may index; filtered/paginated search URLs are **noindex**.
+- JSON-LD on journal posts (Article), collections (CollectionPage), contact (ContactPage), consultation (WebPage + FAQPage), plus BreadcrumbList on key routes.
+- Organization + WebSite (+ SearchAction) retained on site layout; Product schema on gemstone detail.
+- Image polish: `fetchPriority` on priority `CmsImage`; responsive `sizes` on cards/covers.
+- Robots disallow polish (`/api/`, `/admin`, `/compare`, `/consultation/success`, `/_next/`).
+
+---
+
+## [0.4.6] — 2026-07-13 — Phase 3.6: Luxury Consultation & Inquiry Experience
+
+Private consultation journey on the existing Inquiry architecture.
+
+### Added
+
+- `/consultation` multi-step form (contact → purpose/budget → message/review) and `/consultation/success`.
+- Inquiry CMS/DTO extensions: purpose, budget, preferred date/time/contact, source/UTM, compared gemstones, newsletter/WhatsApp preferences.
+- WhatsApp deep-link helper; email port + admin/customer templates (noop delivery until provider).
+- Optional CMS page slug `consultation` for copy with luxury defaults.
+
+---
+
+## [0.4.5] — 2026-07-13 — Phase 3.5: Luxury Gemstone Comparison
+
+Side-by-side comparison for up to four gemstones.
+
+### Added
+
+- Comparison tray (localStorage) + sticky bar + limit toast.
+- `/compare?g=` shareable matrix (specs, provenance, actions).
+- Compare toggles on gemstone cards and detail affordance strip.
+- Reuses `CatalogService.getGemstoneBySlug` and existing `GemstoneCard`.
+
+---
+
+## [0.4.4] — 2026-07-13 — Phase 3.4: Luxury Search & Discovery
+
+Catalog discovery experience with URL-driven filters.
+
+### Added
+
+- `/search` editorial layout: hero, search bar, quick filters, sidebar/drawer, sort, grid, pagination, empty state, CTA.
+- Catalog-backed `SearchRepository` + `SearchService` (in-memory filter/sort over public gemstones).
+- Autocomplete via `/api/search/suggest`.
+- Facets from CMS taxonomies (categories, collections, origins, treatments, labs, tags, attributes).
+
+---
+
+## [0.4.3] — 2026-07 — Phase 3.2–3.3: Premium Page Compositions & Catalog Detail
+
+React-owned premium pages with CMS-mapped content (Home, About, Contact) and enriched gemstone detail presentation.
+
+### Added / Improved
+
+- Dedicated Home / About / Contact React compositions (typed content props; not generic page shells).
+- Gemstone detail luxury sections (media, specs, provenance, enquire).
+- Page-content mappers at the web route boundary.
+
+---
+
+## [0.4.2] — 2026-07 — Phase 3.1: Inquiry Foundation
+
+Public inquiry write path into Payload.
+
+### Added
+
+- `inquiries` collection (create via Local API / overrideAccess).
+- `CreateInquiryInput` / `InquiryDto` contracts, `InquiryService`, Payload repository + mapper.
+- `POST /api/inquiries` and `InquiryForm` UI.
+- Wired on Contact and Gemstone detail enquire flows.
+
+---
+
+## [0.4.0] — 2026-06 — Phase 2.1: Public Website Integration
+
+Public read path from Payload to the Next.js storefront via hexagonal ports.
+
+### Added
+
+- Content repositories (pages, catalog, editorial, globals, redirects).
+- Site shell (header/footer/nav), catalog/journal public routes, health/redirects.
+- SeoService + SitemapService foundations; Search/Analytics ports as placeholders (later filled in Phase 3.4 / deferred analytics).
 
 ---
 
@@ -20,88 +127,39 @@ The content backend: a fully isolated Payload CMS with a portable schema, plus a
 
 ### Added
 
-- **Testing foundation (Vitest)**: workspace-wide `pnpm test`; a core unit test proving `HealthService` runs with a port fake — no Payload, PostgreSQL, or frontend. CI now runs tests; Quality Gate adds a Tests section.
-- **`apps/cms`** (ADR-0006): dedicated Next.js application hosting the Payload **admin + REST + GraphQL**, on port `3001`. The public site (`apps/web`) remains 100% Payload-free.
-- **PostgreSQL** via `@payloadcms/db-postgres`; `docker-compose.yml` for local Postgres; Neon free tier documented for dev + Path A.
-- **Authentication & RBAC**: Payload auth on `users` (login-attempt limits, lockout, short-lived tokens); roles owner/admin/editor (sales/customer reserved); owner-only owner-role assignment.
-- **18 collections** (portable schema in `@gemstone/cms`): `pages`, `sections`, `gemstones`, `collections`, `categories`, `certificates`, `origins`, `treatments`, `laboratories`, `tags`, `blog-posts`, `blog-categories`, `testimonials`, `team-members`, `suppliers` (internal), `redirects`, `media`, `users`.
-- **3 globals**: Site Settings (business, contact, social, maps, analytics, default currency, brand assets, maintenance mode, default SEO), Navigation, Footer.
-- **Media library**: upload pipeline, responsive image renditions (thumbnail/card/hero/og), local-disk **or** S3-compatible storage (R2/MinIO) by env, and metadata enrichment (sha256 hash, width/height, dominant colour, kind).
-- **Page builder**: 15-block library (hero, rich text, galleries, gemstone/collection showcases, testimonials, team, features, stats, CTA, FAQ, video, contact, divider) + reusable **Sections**.
-- **Portable SEO** fields (no Payload SEO plugin), **draft/publish + version history** (autosave on Pages), **audit fields** (`createdBy`/`updatedBy`) maintained automatically.
-- **Gemstone refinements**: `featuredUntil`, `visibility`, `isInvestmentGrade`, `isRare`, `youtubeVideo`, `video360`, `displayPriority`, plus portfolio-mode pricing (Price on Request by default).
+- **Testing foundation (Vitest)**: workspace-wide `pnpm test`; core unit tests with port fakes.
+- **`apps/cms`** (ADR-0006): dedicated Next.js Payload host on port `3001`.
+- **PostgreSQL** via `@payloadcms/db-postgres`.
+- **Authentication & RBAC** on `users`.
+- **18 collections + 3 globals** in `@gemstone/cms`.
+- **Media library**, page builder, portable SEO, draft/publish, audit fields.
 
 ### Architecture
 
-- **ADR-0006** accepted: Payload permitted only in `apps/cms`, `packages/cms`, `packages/adapters/payload`. `@gemstone/cms` split into a Payload-free root (constants) and a `@gemstone/cms/schema` subpath (imported only by `apps/cms`) so the public bundle never pulls Payload.
-- `PROJECT_RULES.md`, `ARCHITECTURE.md`, `AI_CONTEXT.md` updated for the dedicated CMS app.
-
-### Security
-
-- Auth hardening (lockout + token expiry), least-privilege RBAC across all collections, internal-only `suppliers` (staff-read), and gemstone `supplier` field hidden from public reads.
-
-### Notes
-
-- Verified locally: `lint`, `type-check`, `test`, `build` all pass; the public app boots and `/api/health` returns `200` with `cms.configured: true`.
-- **Pending:** live `apps/cms` runtime check (`pnpm start`) against a real PostgreSQL (Neon `DATABASE_URL` or Docker) — see `PROJECT_STATUS.md`.
+- Payload isolated behind adapter boundary (ADR-0006).
 
 ---
 
 ## [0.2.0] — 2026-06-25 — Phase 0: Foundations
 
-The architectural foundation: a Hexagonal monorepo that mechanically enforces its own boundaries.
+Hexagonal monorepo foundation.
 
 ### Added
 
-- **Monorepo**: pnpm workspaces + Turborepo; shared TypeScript (`strict`), ESLint (flat config), Prettier, EditorConfig.
-- **Hexagonal packages**:
-  - `@gemstone/core` — domain models, ports (`CmsStatusPort`), and a `HealthService` (no external deps).
-  - `@gemstone/contracts` — stable Zod DTOs (`healthResponseSchema`).
-  - `@gemstone/ui` — design tokens, Tailwind preset, `cn` helper.
-  - `@gemstone/cms` — isolated Payload configuration layer (boundary established).
-  - `@gemstone/adapter-payload` — Payload implementation of `CmsStatusPort`.
-  - `@gemstone/runtime` — composition root (dependency injection).
-- **`apps/web`**: Next.js (App Router) with a luxury base layout, design-token wiring, a tasteful Phase 0 landing page, and a `/api/health` route demonstrating the full ports/adapters flow validated by a contract DTO.
-- **CI**: GitHub Actions running lint → type-check → build.
-- **`QUALITY_GATE.md`**: mandatory per-phase completion checklist.
-
-### Security
-
-- Baseline security headers in `next.config.mjs` (HSTS, X-Frame-Options DENY, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, CSP in Report-Only mode).
-- `.env.example` establishing the secrets contract; `.env` git-ignored; `poweredByHeader` disabled.
-
-### Architecture
-
-- ESLint `no-restricted-imports` boundary rules: Payload may be imported **only** inside `cms` + `adapters/payload`; `core` may not depend on outer layers; the frontend may not import adapters/CMS directly.
-
-### Notes
-
-- Verified locally: `type-check`, `lint`, `build`, and `format:check` all pass.
-- Payload runtime bootstrap intentionally deferred to Phase 1 (boundary established now).
+- pnpm workspaces + Turborepo, strict TypeScript, ESLint boundaries.
+- Core / contracts / ui / cms / adapter-payload / runtime packages.
+- `apps/web` Next.js foundation + `/api/health`.
+- CI and `QUALITY_GATE.md`.
 
 ---
 
 ## [0.1.0] — 2026-06-25
 
-Pre-implementation baseline: project governance and documentation system.
+Pre-implementation documentation and governance baseline.
 
 ### Added
 
-- Documentation system: `README.md`, `PROJECT_MASTER.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md`, `DEVELOPMENT_LOG.md`, `SECURITY.md`, `DEPLOYMENT.md`, `CONTRIBUTING.md`.
-- Governance & onboarding: `PROJECT_STATUS.md` (current-state dashboard) and `AI_CONTEXT.md` (AI session briefing).
-- `docs/` structure: `adr/`, `decisions/`, `runbooks/`, `api/`, `database/`, `features/`, `ui/`, and `glossary.md`.
-- `docs/runbooks/`: deployment checklist, rollback, restore, incident response, secret rotation (placeholders).
-- `docs/decisions/`: branding, pricing strategy, SEO strategy, business roadmap, future features (placeholders).
-- `PROJECT_RULES.md` — permanent architectural contract (v1.2: binding Documentation Maintenance Rule, canonical `PROJECT_STATUS.md` status ownership, and a binding Glossary Rule).
-- Initial ADRs covering architecture style, CMS strategy, database, frontend, and infrastructure.
-
-### Security
-
-- Approved security architecture documented (Argon2, optional admin 2FA, RBAC least-privilege, headers, input validation, upload hardening, backups, monitoring).
-
-### Notes
-
-- No application code yet. Awaiting Owner approval to begin Phase 0.
+- Project docs, ADRs, `PROJECT_STATUS.md`, `AI_CONTEXT.md`, `PROJECT_RULES.md`.
 
 ---
 

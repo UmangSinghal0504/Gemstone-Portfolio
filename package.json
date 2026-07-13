@@ -9,6 +9,10 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "dev:reset": "pnpm clean:all && pnpm dev",
+    "clean:web": "node scripts/clean-dev-cache.mjs web",
+    "clean:cms": "node scripts/clean-dev-cache.mjs cms",
+    "clean:all": "node scripts/clean-dev-cache.mjs all",
     "build": "turbo run build",
     "start": "turbo run start",
     "lint": "turbo run lint",

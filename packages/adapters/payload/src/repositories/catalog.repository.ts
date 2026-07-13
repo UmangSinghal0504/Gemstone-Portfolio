@@ -109,20 +109,55 @@ export function createPayloadCatalogRepository(
       });
       if (!source) return [];
 
-      const categoryId = relationEqualsValue(source.category);
-      if (categoryId == null) return [];
+      const seen = new Set<string>();
+      const related: ReturnType<typeof mapGemstoneCardOnly>[] = [];
 
-      const docs = await transport.findMany('gemstones', {
-        where: publicGemstoneWhere({
-          category: { equals: categoryId },
-          slug: { not_equals: gemstoneSlug },
-        }),
-        depth: 2,
-        limit,
-        sort: '-displayPriority',
-      });
+      const pushDocs = (docs: Record<string, unknown>[]) => {
+        for (const doc of docs) {
+          const card = mapGemstoneCardOnly(doc);
+          if (!card || seen.has(card.id)) continue;
+          seen.add(card.id);
+          related.push(card);
+          if (related.length >= limit) break;
+        }
+      };
 
-      return docs.map(mapGemstoneCardOnly).filter((g): g is NonNullable<typeof g> => g !== null);
+      const collectionIds = Array.isArray(source.collections)
+        ? source.collections
+            .map((item) => relationEqualsValue(item))
+            .filter((id): id is string | number => id != null)
+        : [];
+
+      if (collectionIds.length > 0) {
+        const collectionDocs = await transport.findMany('gemstones', {
+          where: publicGemstoneWhere({
+            collections: { in: collectionIds },
+            slug: { not_equals: gemstoneSlug },
+          }),
+          depth: 2,
+          limit,
+          sort: '-displayPriority',
+        });
+        pushDocs(collectionDocs);
+      }
+
+      if (related.length < limit) {
+        const categoryId = relationEqualsValue(source.category);
+        if (categoryId != null) {
+          const categoryDocs = await transport.findMany('gemstones', {
+            where: publicGemstoneWhere({
+              category: { equals: categoryId },
+              slug: { not_equals: gemstoneSlug },
+            }),
+            depth: 2,
+            limit,
+            sort: '-displayPriority',
+          });
+          pushDocs(categoryDocs);
+        }
+      }
+
+      return related.filter((g): g is NonNullable<typeof g> => g !== null).slice(0, limit);
     },
 
     async findCollectionBySlug(slug: string) {

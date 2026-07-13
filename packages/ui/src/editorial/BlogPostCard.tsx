@@ -40,6 +40,7 @@ export function BlogPostCard({
             <CmsImage
               asset={post.featuredImage}
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
           ) : (
             <div className="flex h-full items-center justify-center bg-cream text-sm uppercase tracking-luxe text-muted">
@@ -94,7 +95,12 @@ export function BlogPostDetail({ post, className }: BlogPostDetailProps): ReactE
       </header>
       {post.featuredImage ? (
         <div className="mx-auto mt-10 aspect-[21/9] max-w-5xl overflow-hidden bg-ink/5">
-          <CmsImage asset={post.featuredImage} className="h-full w-full object-cover" priority />
+          <CmsImage
+            asset={post.featuredImage}
+            className="h-full w-full object-cover"
+            priority
+            sizes="(max-width: 1024px) 100vw, 1100px"
+          />
         </div>
       ) : null}
       {post.contentHtml ? (

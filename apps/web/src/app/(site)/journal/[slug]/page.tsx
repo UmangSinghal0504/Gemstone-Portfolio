@@ -5,6 +5,8 @@ import type { ReactElement } from 'react';
 import { getContentServices } from '../../../../lib/cms-services';
 import { BlogPostDetail, Container } from '@gemstone/ui';
 
+import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '../../../../lib/json-ld/builders';
+import { JsonLdScript } from '../../../../lib/json-ld/JsonLdScript';
 import { buildBlogPostMetadata } from '../../../../lib/site-metadata';
 
 export const dynamic = 'force-dynamic';
@@ -27,8 +29,19 @@ export default async function JournalPostPage({ params }: PageProps): Promise<Re
   if (!post) notFound();
 
   return (
-    <Container>
-      <BlogPostDetail post={post} />
-    </Container>
+    <>
+      <JsonLdScript id="ld-article" data={buildArticleJsonLd(post)} />
+      <JsonLdScript
+        id="ld-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Journal', path: '/journal' },
+          { name: post.title, path: `/journal/${post.slug}` },
+        ])}
+      />
+      <Container>
+        <BlogPostDetail post={post} />
+      </Container>
+    </>
   );
 }

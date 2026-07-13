@@ -25,6 +25,7 @@ export function CollectionDetailView({
               asset={collection.coverImage}
               className="h-full w-full object-cover"
               priority
+              sizes="100vw"
             />
           </div>
         ) : null}

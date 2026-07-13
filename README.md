@@ -112,6 +112,26 @@ pnpm build        # production build (Turborepo)
 
 The Payload admin is at **http://localhost:3001/admin**.
 
+### Clearing local caches (`clean:*` / `dev:reset`)
+
+Turbopack / Next.js can leave a corrupted `.next` cache (symptoms: `/admin` or `/api/media/file/...` return 404 even though source and media files are fine). Use these scripts to wipe **only** local build caches — they never touch `apps/cms/media`, the database, or `.env`.
+
+| Command | What it removes |
+| ------- | --------------- |
+| `pnpm clean:web` | `apps/web/.next` |
+| `pnpm clean:cms` | `apps/cms/.next` |
+| `pnpm clean:all` | both `.next` folders + root `.turbo` |
+| `pnpm dev:reset` | `clean:all`, then starts both web and CMS via `pnpm dev` |
+
+**When to use `pnpm dev:reset`:**
+
+- Admin (`http://localhost:3001/admin`) or media API routes suddenly return **404** after they previously worked
+- Dev server serves a stale or empty route table (e.g. app-paths manifest only lists `/_not-found`)
+- After switching branches or pulling large Next/Payload upgrades and routes behave oddly
+- Prefer this over manually deleting folders when you need a clean local restart
+
+Stop any running `pnpm dev` / CMS / web processes **before** `clean:*` or `dev:reset`. Deleting `.next` while Next is still running leaves a half-written cache (missing `routes-manifest.json`, broken webpack chunks) and can surface as `ENOENT` / `require is not defined`. After reset, wait for both apps to finish their first compile.
+
 ### CMS runtime verification
 
 With the CMS dev server running on `:3001`, use one of two scripts depending on whether the database already has users:

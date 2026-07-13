@@ -4,6 +4,7 @@ import {
   createEditorialService,
   createHealthService,
   createInquiryService,
+  createNoopEmailAdapter,
   createPageService,
   createRedirectService,
   createSearchService,
@@ -118,7 +119,11 @@ function getRedirectService(): RedirectService {
 }
 
 function getInquiryService(): InquiryService {
-  inquiryService ??= createInquiryService({ inquiries: loadContentRepos().inquiries });
+  inquiryService ??= createInquiryService({
+    inquiries: loadContentRepos().inquiries,
+    email: createNoopEmailAdapter(),
+    notifyEmail: process.env.INQUIRY_NOTIFY_EMAIL,
+  });
   return inquiryService;
 }
 

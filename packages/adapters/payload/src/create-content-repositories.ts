@@ -97,7 +97,13 @@ export function createPayloadContentRepositories(): PayloadContentRepositories {
       });
       return cache.inquiries;
     },
-    search: {},
+    get search() {
+      cache.search ??= createLazyPort<SearchRepositoryPort>(async () => {
+        const { createPayloadSearchRepository } = await import('./repositories/search.repository');
+        return createPayloadSearchRepository(await getTransport());
+      });
+      return cache.search;
+    },
     analytics: {},
   };
 }

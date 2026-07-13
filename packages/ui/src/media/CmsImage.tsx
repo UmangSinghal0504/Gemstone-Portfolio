@@ -41,17 +41,20 @@ export function CmsImage({
 }: CmsImageProps): ReactElement {
   const src = pickFallbackSrc(asset);
   const srcSet = buildSrcSet(asset);
+  const alt = asset.alt?.trim() || '';
 
   return (
     <img
       src={src}
       srcSet={srcSet}
-      alt={asset.alt}
+      alt={alt}
       width={asset.width}
       height={asset.height}
       className={className}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
+      // fetchPriority is widely supported; cast keeps older JSX typings happy.
+      {...(priority ? ({ fetchPriority: 'high' } as { fetchPriority: 'high' }) : {})}
       sizes={srcSet ? sizes : undefined}
     />
   );
