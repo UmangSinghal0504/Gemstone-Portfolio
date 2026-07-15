@@ -10,3 +10,4 @@ export * from './editorial-blocks.dto';
 export * from './redirect.dto';
 export * from './sitemap.dto';
 export * from './inquiry.dto';
+export * from './wishlist.dto';

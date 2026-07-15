@@ -48,8 +48,7 @@ export default async function SiteLayout({
       >
         Skip to content
       </a>
-      <SiteHeaderClient navigation={navigation} settings={settings} />
-      <ComparisonShell>
+      <ComparisonShell header={<SiteHeaderClient navigation={navigation} settings={settings} />}>
         <main id="main-content" className="flex-1" tabIndex={-1}>
           {children}
         </main>

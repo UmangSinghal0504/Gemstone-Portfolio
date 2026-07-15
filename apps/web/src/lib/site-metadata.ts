@@ -160,6 +160,15 @@ export async function buildCompareMetadata(gemstoneCount = 0): Promise<Metadata>
   });
 }
 
+export async function buildWishlistMetadata(): Promise<Metadata> {
+  return buildUtilityMetadata({
+    title: 'Wishlist',
+    description: 'Your privately saved gemstones — compare, enquire, or book a consultation.',
+    path: '/wishlist',
+    noIndex: true,
+  });
+}
+
 export async function buildConsultationMetadata(): Promise<Metadata> {
   return buildUtilityMetadata({
     title: 'Private Consultation',

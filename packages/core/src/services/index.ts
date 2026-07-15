@@ -9,4 +9,5 @@ export * from './seo.service';
 export * from './search.service';
 export * from './analytics.service';
 export * from './inquiry.service';
+export * from './wishlist.service';
 export * from '../email/inquiry-email-templates';

@@ -12,12 +12,12 @@
 
 | Field                             | Value                                                                              |
 | --------------------------------- | ---------------------------------------------------------------------------------- |
-| **Current version**               | `0.5.0-phase3.7.1` (luxury portfolio baseline frozen)                              |
-| **Current phase**                 | Phase 3.7.1 — Project Stabilization & Baseline ✅                                  |
-| **Overall progress**              | `~70%` (luxury public site + CMS + inquiry + SEO baseline complete)                |
-| **Current milestone**             | Stable baseline ready for Owner review / next feature phase approval               |
-| **Current objective**             | Freeze completed work; no new features until Owner green-lights next phase         |
-| **Next phase milestone**          | TBD by Owner (accounts, CRM expansion, commerce, analytics, or AI — not started)   |
+| **Current version**               | `0.5.1-phase3.8` (wishlist / favorites)                                            |
+| **Current phase**                 | Phase 3.8 — Luxury Wishlist & Favorites ✅                                         |
+| **Overall progress**              | `~72%` (public luxury site + CMS + inquiry + SEO + wishlist)                       |
+| **Current milestone**             | Wishlist baseline complete; next feature TBD by Owner                              |
+| **Current objective**             | Guest wishlist with swappable repository; no accounts/checkout yet                 |
+| **Next phase milestone**          | TBD by Owner (accounts, CRM, commerce, analytics, or AI — not started)             |
 | **Deployment path (development)** | Path A — Free Tier (Neon Postgres + Vercel + R2)                                   |
 
 ---
@@ -35,6 +35,7 @@
 - Search & discovery (`/search`, URL filters, facets, drawer)
 - Compare (`/compare`, tray, max 4, localStorage + URL)
 - Consultation (`/consultation` multi-step + `/consultation/success`)
+- Wishlist / favorites (`/wishlist`, heart toggles, header badge, localStorage)
 - Site header / footer / navigation from CMS globals
 - Production SEO: metadata, JSON-LD, sitemap, robots
 
@@ -138,6 +139,7 @@ Inquiries: browser → `POST /api/inquiries` → `InquiryService` → inquiry re
 | `/journal`, `/journal/[slug]` | Editorial |
 | `/search` | Discovery (filtered URLs noindex) |
 | `/compare` | Comparison (noindex) |
+| `/wishlist` | Favorites (noindex, localStorage) |
 | `/consultation`, `/consultation/success` | Private consultation |
 | `/api/health`, `/api/inquiries`, `/api/search/suggest` | APIs |
 | `/sitemap.xml`, `/robots.txt` | SEO |
@@ -159,11 +161,12 @@ CMS Admin: `http://localhost:3001/admin` (dev).
 - Phase 3.5 — Luxury Comparison
 - Phase 3.6 — Luxury Consultation & Inquiry experience
 - Phase 3.7 — Production SEO, performance & discoverability
-- **Phase 3.7.1 — Project Stabilization & Baseline** (this freeze)
+- **Phase 3.7.1 — Project Stabilization & Baseline**
+- **Phase 3.8 — Luxury Wishlist & Favorites** (guest localStorage; port ready for DB)
 
 ### ⏭️ Future (not started in this baseline)
 
-- Customer accounts / wishlists
+- Customer accounts / synced wishlists
 - Payments / checkout / inventory commerce
 - Analytics productization
 - AI search / recommendations

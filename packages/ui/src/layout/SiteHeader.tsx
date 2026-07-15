@@ -4,6 +4,7 @@ import type { NavigationDto, SiteSettingsDto } from '@gemstone/contracts';
 
 import { ButtonLink } from '../primitives/Button';
 import { CmsImage } from '../media/CmsImage';
+import { WishlistBadge } from '../wishlist/WishlistBadge';
 import { MobileMenu } from './MobileMenu';
 import { cn } from '../utils/cn';
 
@@ -75,6 +76,8 @@ export function SiteHeader({ navigation, settings, activePath }: SiteHeaderProps
         </nav>
 
         <div className="flex items-center gap-3">
+          <WishlistBadge />
+
           <button
             type="button"
             aria-label="Search (coming soon)"

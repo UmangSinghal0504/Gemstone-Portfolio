@@ -19,6 +19,8 @@ export default function robots(): MetadataRoute.Robots {
             '/admin/',
             '/compare',
             '/compare/',
+            '/wishlist',
+            '/wishlist/',
             '/consultation/success',
             '/consultation/success/',
             '/_next/',

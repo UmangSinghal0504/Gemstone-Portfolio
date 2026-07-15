@@ -10,7 +10,24 @@ Change categories: **Added**, **Improved**, **Fixed**, **Refactored**, **Securit
 
 ## [Unreleased]
 
-Baseline freeze complete (Phase 3.7.1). Next feature work awaits Owner approval.
+---
+
+## [0.5.1] — 2026-07-13 — Phase 3.8: Luxury Wishlist & Favorites
+
+Guest wishlist / favorites with localStorage persistence and a swappable repository port.
+
+### Added
+
+- Heart toggle on gemstone cards and detail (save / remove with toast feedback).
+- Header wishlist badge with live count; `/wishlist` premium page (hero, grid, empty state, CTAs).
+- `WishlistRepositoryPort` + `WishlistService` + localStorage adapter (`gemstone.wishlist.v1`).
+- Wishlist card actions: Remove, Compare, Book Consultation, View Details.
+- Reserved segment + robots noindex for `/wishlist`.
+
+### Notes
+
+- CMS schemas unchanged. Homepage / About / Contact compositions unchanged (heart appears via shared `GemstoneCard`).
+- Future authenticated persistence: replace localStorage adapter only.
 
 ---
 

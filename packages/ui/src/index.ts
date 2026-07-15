@@ -128,6 +128,31 @@ export {
   parseCompareSlugs,
 } from './compare/compare-state';
 export type { ComparisonItem } from './compare/compare-state';
+export { WishlistProvider, useWishlist, useWishlistOptional } from './wishlist/WishlistContext';
+export type { WishlistApi, WishlistProviderProps } from './wishlist/WishlistContext';
+export { WishlistToggle, WishlistButton } from './wishlist/WishlistToggle';
+export type { WishlistToggleProps } from './wishlist/WishlistToggle';
+export { WishlistBadge } from './wishlist/WishlistBadge';
+export type { WishlistBadgeProps } from './wishlist/WishlistBadge';
+export { WishlistToastHost } from './wishlist/WishlistToast';
+export { WishlistPageView } from './wishlist/WishlistPageView';
+export type { WishlistPageViewProps } from './wishlist/WishlistPageView';
+export { WishlistHero } from './wishlist/WishlistHero';
+export type { WishlistHeroProps } from './wishlist/WishlistHero';
+export { WishlistGrid } from './wishlist/WishlistGrid';
+export type { WishlistGridProps } from './wishlist/WishlistGrid';
+export { WishlistEmptyState } from './wishlist/WishlistEmptyState';
+export type { WishlistEmptyStateProps } from './wishlist/WishlistEmptyState';
+export { WishlistActions } from './wishlist/WishlistActions';
+export type { WishlistActionsProps } from './wishlist/WishlistActions';
+export {
+  WISHLIST_PATH,
+  WISHLIST_STORAGE_KEY,
+  createLocalStorageWishlistRepository,
+  readWishlistStorage,
+  writeWishlistStorage,
+} from './wishlist/wishlist-state';
+export type { LocalStorageWishlistRepository, WishlistToast } from './wishlist/wishlist-state';
 export { ConsultationPageView } from './consultation/ConsultationPageView';
 export type { ConsultationPageViewProps } from './consultation/ConsultationPageView';
 export { ConsultationForm } from './consultation/ConsultationForm';

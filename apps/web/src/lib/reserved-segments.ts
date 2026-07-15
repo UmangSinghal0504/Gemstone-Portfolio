@@ -5,6 +5,7 @@ export const RESERVED_SITE_SEGMENTS = new Set([
   'journal',
   'search',
   'compare',
+  'wishlist',
   'consultation',
   'api',
   '_next',

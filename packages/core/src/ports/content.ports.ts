@@ -18,6 +18,7 @@ import type {
   SiteSettingsDto,
   TeamMemberDto,
   TestimonialDto,
+  WishlistItemDto,
 } from '@gemstone/contracts';
 
 import type { InquiryStatus } from '../domain/inquiry';
@@ -86,6 +87,17 @@ export type CreateInquiryRepositoryInput = CreateInquiryInput & {
 export interface SearchRepositoryPort {
   searchGemstones(query: SearchQuery): Promise<SearchResult>;
   suggest(q: string, limit?: number): Promise<SearchSuggestion[]>;
+}
+
+/**
+ * Guest wishlist persistence — localStorage adapter in Phase 3.8.
+ * Future: replace with authenticated Payload / Postgres adapter only.
+ */
+export interface WishlistRepositoryPort {
+  list(): Promise<WishlistItemDto[]>;
+  add(item: WishlistItemDto): Promise<WishlistItemDto[]>;
+  removeById(id: string): Promise<WishlistItemDto[]>;
+  clear(): Promise<void>;
 }
 
 /** Placeholder — future analytics event dispatch adapters. */
