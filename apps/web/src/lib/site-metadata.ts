@@ -169,6 +169,19 @@ export async function buildWishlistMetadata(): Promise<Metadata> {
   });
 }
 
+export async function buildAuthMetadata(
+  title: string,
+  description: string,
+  path: string,
+): Promise<Metadata> {
+  return buildUtilityMetadata({
+    title,
+    description,
+    path,
+    noIndex: true,
+  });
+}
+
 export async function buildConsultationMetadata(): Promise<Metadata> {
   return buildUtilityMetadata({
     title: 'Private Consultation',

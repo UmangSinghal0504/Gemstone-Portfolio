@@ -5,6 +5,7 @@ import type { NavigationDto, SiteSettingsDto } from '@gemstone/contracts';
 import { ButtonLink } from '../primitives/Button';
 import { CmsImage } from '../media/CmsImage';
 import { WishlistBadge } from '../wishlist/WishlistBadge';
+import { AccountBadge } from '../auth/AccountBadge';
 import { MobileMenu } from './MobileMenu';
 import { cn } from '../utils/cn';
 
@@ -77,6 +78,7 @@ export function SiteHeader({ navigation, settings, activePath }: SiteHeaderProps
 
         <div className="flex items-center gap-3">
           <WishlistBadge />
+          <AccountBadge />
 
           <button
             type="button"

@@ -108,5 +108,15 @@ export function createPayloadInquiryRepository(
       }
       return mapped;
     },
+
+    async listByEmail(email, options) {
+      const docs = await transport.findMany('inquiries', {
+        where: { email: { equals: email.trim() } },
+        limit: options?.limit ?? 20,
+        sort: '-createdAt',
+        overrideAccess: true,
+      });
+      return docs.map(mapInquiry).filter((row): row is NonNullable<typeof row> => row != null);
+    },
   };
 }

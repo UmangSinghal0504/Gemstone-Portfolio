@@ -15,3 +15,183 @@
   line-height: 1.25;
   white-space: nowrap;
 }
+
+/* Phase 3.9C — Business Intelligence dashboard */
+.gem-analytics-nav {
+  margin-top: 0.35rem;
+}
+
+.gem-bi {
+  padding-bottom: 3rem;
+}
+
+.gem-bi-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.gem-bi-eyebrow {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.gem-bi-title {
+  margin: 0.35rem 0 0;
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.gem-bi-subtitle,
+.gem-bi-generated,
+.gem-bi-panel__subtitle,
+.gem-bi-empty,
+.gem-bi-error {
+  margin: 0.4rem 0 0;
+  opacity: 0.75;
+}
+
+.gem-bi-error {
+  color: var(--theme-error-500, #b42318);
+}
+
+.gem-bi-refresh {
+  border: 1px solid var(--theme-elevation-150, #d7d7d7);
+  background: var(--theme-elevation-0, #fff);
+  color: inherit;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+
+.gem-bi-refresh:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.gem-bi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.85rem;
+  margin: 1.25rem 0;
+}
+
+.gem-bi-card {
+  border: 1px solid var(--theme-elevation-150, #d7d7d7);
+  background: var(--theme-elevation-50, #f7f7f7);
+  padding: 0.9rem 1rem;
+}
+
+.gem-bi-card__label {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.gem-bi-card__value {
+  margin: 0.45rem 0 0;
+  font-size: 1.55rem;
+  font-weight: 560;
+}
+
+.gem-bi-card__hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+.gem-bi-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.gem-bi-panel {
+  border: 1px solid var(--theme-elevation-150, #d7d7d7);
+  padding: 1rem;
+  background: var(--theme-elevation-0, #fff);
+}
+
+.gem-bi-panel--wide {
+  margin: 1rem 0;
+}
+
+.gem-bi-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 560;
+}
+
+.gem-bi-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.gem-bi-table th,
+.gem-bi-table td {
+  text-align: left;
+  padding: 0.45rem 0.25rem;
+  border-bottom: 1px solid var(--theme-elevation-100, #ececec);
+  vertical-align: top;
+}
+
+.gem-bi-bars {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.gem-bi-bars__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.gem-bi-bars__track {
+  height: 0.35rem;
+  background: var(--theme-elevation-100, #ececec);
+}
+
+.gem-bi-bars__fill {
+  height: 100%;
+  background: var(--theme-success-500, #2f6f4e);
+}
+
+.gem-bi-funnel {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.gem-bi-funnel li {
+  border: 1px solid var(--theme-elevation-100, #ececec);
+  padding: 0.75rem 0.9rem;
+}
+
+.gem-bi-funnel li div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gem-bi-funnel em {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  opacity: 0.65;
+}

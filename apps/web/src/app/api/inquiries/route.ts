@@ -3,6 +3,13 @@ import { NextResponse } from 'next/server';
 import { createInquiryApiResponseSchema } from '@gemstone/contracts';
 import { InvalidInquiryRelationshipError } from '@gemstone/core';
 
+import { getIntelligenceServices } from '@gemstone/runtime';
+
+import {
+  VISITOR_SESSION_COOKIE,
+  visitorSessionCookieOptions,
+} from '../../../lib/analytics/constants';
+import { getOrCreateVisitorSessionId, readClientHints } from '../../../lib/analytics/session';
 import { getContentServices } from '../../../lib/cms-services';
 
 /**
@@ -54,7 +61,37 @@ export async function POST(request: Request): Promise<NextResponse> {
       status: result.inquiry.status,
     });
 
-    return NextResponse.json(responseBody, { status: 201 });
+    const { sessionId, isNew } = await getOrCreateVisitorSessionId();
+    // Fire-and-forget intelligence — never blocks or fails the inquiry response.
+    void (async () => {
+      try {
+        const { ingestion } = await getIntelligenceServices();
+        await ingestion.trackServerEvent({
+          sessionId,
+          hints: readClientHints(request),
+          source: 'api',
+          event: {
+            eventType: 'consultation_submit',
+            page: '/consultation',
+            entityType: 'consultation',
+            entityId: result.inquiry.referenceNumber,
+            payload: {
+              v: 1,
+              inquiryType: result.inquiry.inquiryType,
+              referenceNumber: result.inquiry.referenceNumber,
+            },
+          },
+        });
+      } catch (error) {
+        console.error('[analytics.consultation_submit]', error);
+      }
+    })();
+
+    const response = NextResponse.json(responseBody, { status: 201 });
+    if (isNew) {
+      response.cookies.set(VISITOR_SESSION_COOKIE, sessionId, visitorSessionCookieOptions());
+    }
+    return response;
   } catch (error) {
     if (error instanceof InvalidInquiryRelationshipError) {
       return NextResponse.json({ error: error.message }, { status: 400 });

@@ -12,6 +12,27 @@ Change categories: **Added**, **Improved**, **Fixed**, **Refactored**, **Securit
 
 ---
 
+## [0.6.0] — 2026-07-15 — Phase 3.9: Customer Authentication & Accounts
+
+Authenticated customer accounts as a separate identity domain from staff CMS users.
+
+### Added
+
+- Payload `customers` collection (auth, profile, wishlist JSON, preferences).
+- `AuthRepositoryPort` + `AuthService` + Payload auth adapter; HttpOnly session cookie.
+- Routes: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/account/*`.
+- Account dashboard (profile, wishlist sync entry, consultations, settings).
+- Wishlist sync: guest localStorage merges into account on sign-in; signed-in uses API repository.
+- Inquiry `listByEmail` for consultation history.
+- Middleware protection for `/account/*`; reserved segments + robots noindex.
+
+### Notes
+
+- Guests still browse freely. Email verification / OAuth hooks are future-ready.
+- Password hashing via Payload auth; `InquiryService` / `node:crypto` remain server-only.
+
+---
+
 ## [0.5.1] — 2026-07-13 — Phase 3.8: Luxury Wishlist & Favorites
 
 Guest wishlist / favorites with localStorage persistence and a swappable repository port.

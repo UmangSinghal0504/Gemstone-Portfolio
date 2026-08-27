@@ -19,6 +19,13 @@ import { Testimonials } from '../collections/Testimonials';
 import { TeamMembers } from '../collections/TeamMembers';
 import { Redirects } from '../collections/Redirects';
 import { Inquiries } from '../collections/Inquiries';
+import { Customers } from '../collections/Customers';
+import { VisitorSessions } from '../collections/VisitorSessions';
+import { AnalyticsEvents } from '../collections/AnalyticsEvents';
+import { RecentlyViewed } from '../collections/RecentlyViewed';
+import { SearchHistory } from '../collections/SearchHistory';
+import { CompareHistory } from '../collections/CompareHistory';
+import { TrafficDaily } from '../collections/TrafficDaily';
 
 import { SiteSettings } from '../globals/SiteSettings';
 import { Navigation } from '../globals/Navigation';
@@ -51,6 +58,14 @@ export const collections: CollectionConfig[] = [
   Suppliers,
   Redirects,
   Inquiries,
+  Customers,
+  // Intelligence (Phase 3.9B)
+  VisitorSessions,
+  AnalyticsEvents,
+  RecentlyViewed,
+  SearchHistory,
+  CompareHistory,
+  TrafficDaily,
   // System
   Media,
   Users,

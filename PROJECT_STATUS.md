@@ -12,12 +12,12 @@
 
 | Field                             | Value                                                                              |
 | --------------------------------- | ---------------------------------------------------------------------------------- |
-| **Current version**               | `0.5.1-phase3.8` (wishlist / favorites)                                            |
-| **Current phase**                 | Phase 3.8 — Luxury Wishlist & Favorites ✅                                         |
-| **Overall progress**              | `~72%` (public luxury site + CMS + inquiry + SEO + wishlist)                       |
-| **Current milestone**             | Wishlist baseline complete; next feature TBD by Owner                              |
-| **Current objective**             | Guest wishlist with swappable repository; no accounts/checkout yet                 |
-| **Next phase milestone**          | TBD by Owner (accounts, CRM, commerce, analytics, or AI — not started)             |
+| **Current version**               | `0.6.0-phase3.9` (customer auth & accounts)                                        |
+| **Current phase**                 | Phase 3.9 — Customer Authentication & Accounts ✅                                  |
+| **Overall progress**              | `~78%` (public site + CMS + wishlist + customer accounts)                          |
+| **Current milestone**             | Customer auth baseline complete; next feature TBD by Owner                         |
+| **Current objective**             | Optional accounts; guests browse freely; wishlist syncs when signed in             |
+| **Next phase milestone**          | TBD by Owner (commerce, analytics, OAuth, email verify — not started)              |
 | **Deployment path (development)** | Path A — Free Tier (Neon Postgres + Vercel + R2)                                   |
 
 ---
@@ -36,6 +36,7 @@
 - Compare (`/compare`, tray, max 4, localStorage + URL)
 - Consultation (`/consultation` multi-step + `/consultation/success`)
 - Wishlist / favorites (`/wishlist`, heart toggles, header badge, localStorage)
+- Customer accounts (`/login`, `/register`, `/account/*`, session cookie, wishlist sync)
 - Site header / footer / navigation from CMS globals
 - Production SEO: metadata, JSON-LD, sitemap, robots
 
@@ -163,10 +164,11 @@ CMS Admin: `http://localhost:3001/admin` (dev).
 - Phase 3.7 — Production SEO, performance & discoverability
 - **Phase 3.7.1 — Project Stabilization & Baseline**
 - **Phase 3.8 — Luxury Wishlist & Favorites** (guest localStorage; port ready for DB)
+- **Phase 3.9 — Customer Authentication & Accounts**
 
 ### ⏭️ Future (not started in this baseline)
 
-- Customer accounts / synced wishlists
+- OAuth / email verification productization
 - Payments / checkout / inventory commerce
 - Analytics productization
 - AI search / recommendations

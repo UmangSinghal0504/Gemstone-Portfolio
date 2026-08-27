@@ -6,6 +6,9 @@
  *   and CMS schema remain Node externals (see serverExternalPackages).
  * - `serverExternalPackages`: native/heavy CMS deps resolved at runtime, not bundled.
  * - `headers()`: baseline security headers (see SECURITY.md §4).
+ *
+ * Storefront env (AUTH_*, NEXT_PUBLIC_*, CMS_BASE_URL) lives in apps/web/.env.local —
+ * Next.js loads that automatically. Do not import @next/env here (not a direct dependency).
  */
 
 import path from 'node:path';

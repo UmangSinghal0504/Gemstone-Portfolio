@@ -174,3 +174,16 @@ export type {
 } from './consultation/consultation-content';
 export { buildWhatsAppConsultationLink } from './consultation/whatsapp';
 export type { WhatsAppConsultationContext } from './consultation/whatsapp';
+export { AuthSessionProvider, useAuthSession, useAuthSessionOptional } from './auth/AuthSessionProvider';
+export { AccountBadge } from './auth/AccountBadge';
+export { LoginPageView } from './auth/LoginPageView';
+export type { LoginPageViewProps } from './auth/LoginPageView';
+export { RegisterPageView } from './auth/RegisterPageView';
+export { ForgotPasswordPageView, ResetPasswordPageView } from './auth/PasswordPages';
+export {
+  AccountDashboardView,
+  AccountProfileView,
+  AccountWishlistView,
+  AccountConsultationsView,
+  AccountSettingsView,
+} from './account/AccountPages';

@@ -12,6 +12,10 @@ vi.mock('../../../lib/cms-services', () => ({
 
 import { DELETE, GET, PATCH, POST, PUT } from './route';
 
+function mockInquiryPort(create: ReturnType<typeof vi.fn>) {
+  return { create, listByEmail: vi.fn(async () => []) };
+}
+
 function jsonRequest(body: unknown): Request {
   return new Request('http://localhost/api/inquiries', {
     method: 'POST',
@@ -75,7 +79,7 @@ describe('POST /api/inquiries', () => {
   it('returns 400 when a required field is missing', async () => {
     getContentServices.mockResolvedValue({
       inquiries: createInquiryService({
-        inquiries: { create: vi.fn() },
+        inquiries: mockInquiryPort(vi.fn()),
       }),
     });
 
@@ -94,7 +98,7 @@ describe('POST /api/inquiries', () => {
   it('returns 400 for an invalid email', async () => {
     getContentServices.mockResolvedValue({
       inquiries: createInquiryService({
-        inquiries: { create: vi.fn() },
+        inquiries: mockInquiryPort(vi.fn()),
       }),
     });
 
@@ -114,11 +118,11 @@ describe('POST /api/inquiries', () => {
   it('returns 400 for an invalid gemstone relationship', async () => {
     getContentServices.mockResolvedValue({
       inquiries: createInquiryService({
-        inquiries: {
-          create: vi.fn(async () => {
+        inquiries: mockInquiryPort(
+          vi.fn(async () => {
             throw new InvalidInquiryRelationshipError('gemstone');
           }),
-        },
+        ),
       }),
     });
 
@@ -139,11 +143,11 @@ describe('POST /api/inquiries', () => {
   it('returns 400 for an invalid collection relationship', async () => {
     getContentServices.mockResolvedValue({
       inquiries: createInquiryService({
-        inquiries: {
-          create: vi.fn(async () => {
+        inquiries: mockInquiryPort(
+          vi.fn(async () => {
             throw new InvalidInquiryRelationshipError('collection');
           }),
-        },
+        ),
       }),
     });
 
@@ -164,11 +168,11 @@ describe('POST /api/inquiries', () => {
   it('returns 400 for an invalid category relationship', async () => {
     getContentServices.mockResolvedValue({
       inquiries: createInquiryService({
-        inquiries: {
-          create: vi.fn(async () => {
+        inquiries: mockInquiryPort(
+          vi.fn(async () => {
             throw new InvalidInquiryRelationshipError('category');
           }),
-        },
+        ),
       }),
     });
 

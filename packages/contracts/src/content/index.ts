@@ -11,3 +11,6 @@ export * from './redirect.dto';
 export * from './sitemap.dto';
 export * from './inquiry.dto';
 export * from './wishlist.dto';
+export * from './auth.dto';
+export * from './intelligence.dto';
+export * from './analytics-dashboard.dto';

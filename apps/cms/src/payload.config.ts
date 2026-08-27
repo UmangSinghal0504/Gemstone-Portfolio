@@ -60,6 +60,18 @@ export default buildConfig({
       logout: {
         Button: '/components/admin/LogoutButton#LogoutButton',
       },
+      afterNavLinks: ['/components/admin/AnalyticsNavLink#AnalyticsNavLink'],
+      views: {
+        analytics: {
+          Component: '/components/admin/AnalyticsDashboardView#AnalyticsDashboardView',
+          path: '/analytics',
+          exact: true,
+          meta: {
+            title: 'Analytics',
+            description: 'Business intelligence dashboard',
+          },
+        },
+      },
     },
     meta: {
       titleSuffix: ' · Gemstone CMS',

@@ -9,7 +9,7 @@ import {
 import type { InquiryRepositoryPort } from '../ports/content.ports';
 
 function fakeInquiries(createImpl: InquiryRepositoryPort['create']): InquiryRepositoryPort {
-  return { create: createImpl };
+  return { create: createImpl, listByEmail: async () => [] };
 }
 
 describe('InquiryService (core, isolated from Payload/DB/frontend)', () => {

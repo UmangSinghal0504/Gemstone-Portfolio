@@ -1,5 +1,4 @@
 import type {
-  AnalyticsPort,
   CatalogRepositoryPort,
   EditorialRepositoryPort,
   GlobalConfigRepositoryPort,
@@ -22,7 +21,6 @@ export interface PayloadContentRepositories {
   redirects: RedirectRepositoryPort;
   inquiries: InquiryRepositoryPort;
   search: SearchRepositoryPort;
-  analytics: AnalyticsPort;
 }
 
 let sharedTransport: ContentTransport | undefined;
@@ -104,7 +102,6 @@ export function createPayloadContentRepositories(): PayloadContentRepositories {
       });
       return cache.search;
     },
-    analytics: {},
   };
 }
 

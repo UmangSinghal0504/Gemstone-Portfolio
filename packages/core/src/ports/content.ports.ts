@@ -70,9 +70,23 @@ export interface RedirectRepositoryPort {
   findByFromPath(path: string): Promise<RedirectDto | null>;
 }
 
-/** Persisted customer inquiry write path (Phase 3.1A — create only). */
+/**
+ * Guest wishlist persistence — localStorage adapter in Phase 3.8.
+ * Authenticated sync uses AuthRepositoryPort wishlist methods (Phase 3.9).
+ * Future: replace guest adapter / merge strategy without changing UI.
+ */
+export interface WishlistRepositoryPort {
+  list(): Promise<WishlistItemDto[]>;
+  add(item: WishlistItemDto): Promise<WishlistItemDto[]>;
+  removeById(id: string): Promise<WishlistItemDto[]>;
+  clear(): Promise<void>;
+}
+
+/** Persisted customer inquiry write/read path. */
 export interface InquiryRepositoryPort {
   create(input: CreateInquiryRepositoryInput): Promise<InquiryDto>;
+  /** Account dashboard — consultations for the authenticated customer email. */
+  listByEmail(email: string, options?: { limit?: number }): Promise<InquiryDto[]>;
 }
 
 export type CreateInquiryRepositoryInput = CreateInquiryInput & {
@@ -90,16 +104,8 @@ export interface SearchRepositoryPort {
 }
 
 /**
- * Guest wishlist persistence — localStorage adapter in Phase 3.8.
- * Future: replace with authenticated Payload / Postgres adapter only.
+ * @deprecated Phase 3.9B — first-party intelligence uses AnalyticsEventRepositoryPort
+ * + EventBusPort in `intelligence.ports.ts`. Third-party pixels may return later.
  */
-export interface WishlistRepositoryPort {
-  list(): Promise<WishlistItemDto[]>;
-  add(item: WishlistItemDto): Promise<WishlistItemDto[]>;
-  removeById(id: string): Promise<WishlistItemDto[]>;
-  clear(): Promise<void>;
-}
-
-/** Placeholder — future analytics event dispatch adapters. */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface AnalyticsPort {}

@@ -9,7 +9,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./status": "./src/cms-status.adapter.ts",
-    "./content": "./src/create-content-repositories.ts"
+    "./content": "./src/create-content-repositories.ts",
+    "./auth": "./src/repositories/auth.repository.ts",
+    "./intelligence": "./src/create-intelligence-repositories.ts"
   },
   "scripts": {
     "lint": "eslint .",

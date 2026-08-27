@@ -115,6 +115,15 @@ export function MobileMenu({ menuItems, cta, activePath }: MobileMenuProps): Rea
               </ButtonLink>
             </li>
           ) : null}
+          <li className="pt-2">
+            <a
+              href="/account"
+              onClick={() => setOpen(false)}
+              className="block py-3 text-sm uppercase tracking-luxe text-muted hover:text-ink"
+            >
+              Account
+            </a>
+          </li>
         </ul>
       </nav>
     </div>
